@@ -742,8 +742,12 @@ export default function HomePage() {
   // 进来，即使调度器还没来得及写 history，数字也是对的）。
   useEffect(() => {
     loadCompletionStats()
-      .then(setCompletionStats)
-      .catch(() => {});
+      .then((s) => {
+        // TEMP 诊断日志（验证后删除）
+        console.log("[stats-effect] completed=", completedUpgrades.length, "stats=", JSON.stringify(s));
+        setCompletionStats(s);
+      })
+      .catch((e) => console.log("[stats-effect] error", e));
   }, [upgrades, completedUpgrades.length]);
 
   const categories = useMemo(() => {
