@@ -464,13 +464,6 @@ export default function HomePage() {
     setStaleWarning(!!lastUploadAt && isDataStale(lastUploadAt));
   }, [lastUploadAt]);
 
-  // ── 完成统计：升级列表变化时刷新 ──
-  useEffect(() => {
-    loadCompletionStats()
-      .then(setCompletionStats)
-      .catch(() => {});
-  }, [upgrades]);
-
   // ── 设置变化 → 持久化 + 更新调度器 ──
   const updateSettings = useCallback(async (patch: Partial<SchedulerSettings>) => {
     setSettings((prev) => {
@@ -740,6 +733,18 @@ export default function HomePage() {
   const activeUpgrades = sortedUpgrades.filter((u) => getRemainingSeconds(u.finish_time) > 0);
   const completedUpgrades = sortedUpgrades.filter((u) => getRemainingSeconds(u.finish_time) <= 0);
   const nextUpgrade = activeUpgrades[0] || null;
+
+  // ── 完成统计：升级列表变化、或已完成数量变化时刷新 ──
+  // v1.2.12 修复：之前只依赖 [upgrades]，升级在 APP 打开期间自然到期时
+  // upgrades 数组不变，统计卡片一直停在上次解析时的 0；最近完成却是每
+  // 次渲染现算的，所以两边对不上。completedUpgrades 每秒重算，已完成
+  // 数量一变就重载统计（loadCompletionStats 会把列表里刚过期的项合并
+  // 进来，即使调度器还没来得及写 history，数字也是对的）。
+  useEffect(() => {
+    loadCompletionStats()
+      .then(setCompletionStats)
+      .catch(() => {});
+  }, [upgrades, completedUpgrades.length]);
 
   const categories = useMemo(() => {
     const set = new Set(activeUpgrades.map((u) => u.category));
