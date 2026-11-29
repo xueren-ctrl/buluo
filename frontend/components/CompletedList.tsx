@@ -5,13 +5,14 @@ import type { UpgradeItem } from "@/types";
 import { getUpgradeDisplay } from "@/lib/coc-assets";
 import { formatFinishTime } from "@/lib/utils";
 import { SectionTitle } from "./SectionTitle";
+import { ItemIcon } from "./ItemIcon";
 
 function CompletedCard({ item }: { item: UpgradeItem }) {
   const display = getUpgradeDisplay(item.category, item.data_id ?? null, item.item_level);
   return (
     <div className="coc-card p-2.5 coc-completed flex items-center justify-between">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-base opacity-60">{display.icon}</span>
+        <ItemIcon iconSrc={display.iconSrc} emoji={display.icon} className="flex h-6 w-6 flex-shrink-0 items-center justify-center text-base opacity-60" />
         <span className="coc-item-name font-medium text-sm text-main truncate">
           {display.zh}
         </span>
