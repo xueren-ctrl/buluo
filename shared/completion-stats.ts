@@ -51,8 +51,6 @@ function startOfDay(d: Date): number {
 export async function loadCompletionStats(): Promise<CompletionStatsData> {
   const [history, upgrades] = await Promise.all([loadHistory(500), loadUpgrades()]);
   const nowMs = Date.now();
-  // TEMP 诊断日志（验证后删除）
-  console.log("[loadStats] history=", history.length, "upgrades=", upgrades.length, "now=", new Date(nowMs).toISOString(), "finishes=", upgrades.map((u) => u.finish_time).join(","));
 
   const map = new Map<string, HistoryRecord>();
   for (const h of history) {
@@ -62,8 +60,12 @@ export async function loadCompletionStats(): Promise<CompletionStatsData> {
     );
   }
   // 当前列表里已过期但尚未记入 history 的项（下次 tick / 重新解析会补记）
+  // 注意：与首页 getRemainingSeconds 的“已完成”判定保持一致——剩余不足
+  // 1 秒时倒计时已显示 0（Math.floor 后为 0）。若这里用严格的
+  // finish > now 才跳过，effect 在翻转瞬间跑的那次会把这项漏掉，而之
+  // 后已完成数量不再变化、effect 不会再跑，统计就永远卡在 0（实测）。
   for (const u of upgrades) {
-    if (new Date(u.finish_time).getTime() > nowMs) continue;
+    if (new Date(u.finish_time).getTime() - nowMs > 999) continue;
     const key = completionKey(u.category, u.data_id ?? null, u.item_name, u.item_level, u.finish_time);
     if (map.has(key)) continue;
     map.set(key, {
