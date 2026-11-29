@@ -4,6 +4,7 @@
 import type { UpgradeItem } from "@/types";
 import { getUrgencyLevel } from "@/types";
 import { getUpgradeDisplay } from "@/lib/coc-assets";
+import { ItemIcon } from "./ItemIcon";
 import {
   formatCompactRemaining,
   formatFinishTime,
@@ -25,7 +26,7 @@ export function UpgradeCard({ item }: { item: UpgradeItem }) {
       <div className="flex items-center gap-2.5">
         {/* 图标 */}
         <div className="coc-icon-tile flex-shrink-0 w-10 h-10 flex items-center justify-center text-lg">
-          {display.icon}
+          <ItemIcon iconSrc={display.iconSrc} emoji={display.icon} className="flex h-full w-full items-center justify-center" />
         </div>
 
         {/* 名称 + 完成时间 */}

@@ -427,18 +427,22 @@ export function getItemNameById(
 }
 
 // ── 升级项显示信息 ───────────────────────────
+// iconSrc：游戏原图（frontend/public/icons/items/<SC ID>.png，按 data_id
+// 取；文件不存在时调用方用 <img onError> 回落到 emoji，见 ItemIcon）
 export function getUpgradeDisplay(
   category: string,
   dataId: number | null | undefined,
   level: number
-): { zh: string; en: string; icon: string; color: ItemColor } {
+): { zh: string; en: string; icon: string; iconSrc: string | null; color: ItemColor } {
   const info = getItemNameById(category, dataId);
   const catLabel = ITEM_CATEGORY_LABELS[category] || category;
+  const iconSrc = dataId != null ? `/icons/items/${dataId}.png` : null;
   if (!info) {
     return {
       zh: `${catLabel} Lv${level}`,
       en: `${category} Lv${level}`,
       icon: "📦",
+      iconSrc,
       color: "gray",
     };
   }
@@ -446,6 +450,7 @@ export function getUpgradeDisplay(
     zh: `${info.zh} Lv${level}`,
     en: `${info.en} Lv${level}`,
     icon: info.icon,
+    iconSrc,
     color: info.color,
   };
 }
