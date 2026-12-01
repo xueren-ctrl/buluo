@@ -228,7 +228,7 @@ export default function SettingsPage() {
     if (downloadProgress !== null) return;
     setDownloadProgress(0);
     try {
-      const urls = [updateResult?.apkUrl, SITE_APK_URL].filter(
+      const urls = [SITE_APK_URL, updateResult?.apkUrl].filter(
         (u): u is string => !!u
       );
       await downloadAndInstallApk(urls, (p) =>
