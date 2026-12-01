@@ -788,6 +788,22 @@ export default function HomePage() {
               <span className="hidden sm:inline">历史</span>
             </Link>
             <Link
+              href="/progress"
+              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
+              aria-label="满级进度"
+            >
+              <span>📊</span>
+              <span className="hidden sm:inline">进度</span>
+            </Link>
+            <Link
+              href="/tools"
+              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
+              aria-label="小工具"
+            >
+              <span>🧮</span>
+              <span className="hidden sm:inline">工具</span>
+            </Link>
+            <Link
               href="/settings"
               className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
               aria-label="设置"
