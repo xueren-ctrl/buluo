@@ -500,12 +500,17 @@ export function parseVillage(raw: string | object, exportTime?: number): Village
 
       const currentLevel = getLevel(item);
       const timer = getTimer(item);
+      // 导出里的 cnt = 同级同种建筑的份数（城墙/防御/陷阱等多份建筑）；
+      // 带 timer 的升级中条目没有 cnt，恒为 1 份
+      const count =
+        typeof item.cnt === "number" && item.cnt > 0 ? Math.floor(item.cnt) : 1;
 
       const villageItem: VillageItem = {
         scId,
         category: cat,
         currentLevel,
         isUpgrading: timer != null,
+        count,
       };
 
       if (timer != null) {

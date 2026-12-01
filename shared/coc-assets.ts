@@ -15,6 +15,7 @@
  * - units:          4000000+   (7 位)
  * - siege_machines: 4000051+   (与 units 共享 4000xxx 空间)
  * - buildings2:     1000033+   (夜世界, 与 buildings 共享 1000xxx)
+ * - traps2:         12000010+  (夜世界陷阱, 与 traps 共享 12000xxx 空间)
  * - heroes2:        28000003+  (夜世界英雄)
  * - units2:         4000031+   (夜世界兵种)
  */
@@ -252,6 +253,14 @@ const TRAP_MAP: AssetMap = {
   12000020: { zh: "Giga Bomb", en: "Giga Bomb", type: "traps", color: "red", icon: "💣" },
 };
 
+// 夜世界陷阱 traps2 (12000010+) — SC ID + 中文名来自游戏数据包 chiefpansancolt/clash-of-clans-data (builder/traps)
+const TRAPS2_MAP: AssetMap = {
+  12000010: { zh: "弹簧陷阱", en: "Spring Trap", type: "traps2", color: "amber", icon: "🌀" },
+  12000011: { zh: "弹射陷阱", en: "Push Trap", type: "traps2", color: "cyan", icon: "💨" },
+  12000013: { zh: "地雷", en: "Mine", type: "traps2", color: "red", icon: "💣" },
+  12000014: { zh: "巨型地雷", en: "Mega Mine", type: "traps2", color: "red", icon: "💥" },
+};
+
 // 夜世界建筑 buildings2 (1000xxx, 1000033+) — 中文名参考部落小工具 APK
 const BUILDING2_MAP: AssetMap = {
   1000033: { zh: "城墙(夜)", en: "Builder Hall Wall", type: "buildings2", color: "slate", icon: "🧱" },
@@ -334,7 +343,7 @@ const GUARDIAN_MAP: AssetMap = {
 export const ITEM_MAP: AssetMap = {
   ...BUILDING_MAP, ...SPELL_MAP, ...HERO_MAP, ...GUARDIAN_MAP, ...PET_MAP, ...EQUIPMENT_MAP,
   ...UNIT_MAP, ...HELPER_MAP, ...BUILDING2_MAP, ...HERO2_MAP, ...UNIT2_MAP,
-  ...SIEGE_MAP, ...TRAP_MAP,
+  ...SIEGE_MAP, ...TRAP_MAP, ...TRAPS2_MAP,
 };
 
 // 注意：siege_machines 与 units 共享 4000xxx，按 category 优先精确匹配
@@ -352,6 +361,7 @@ const BY_CATEGORY: Record<string, AssetMap> = {
   units2: UNIT2_MAP,
   siege_machines: SIEGE_MAP,
   traps: TRAP_MAP,
+  traps2: TRAPS2_MAP,
 };
 
 // ── 分类中文标签 ─────────────────────────────
@@ -387,6 +397,7 @@ export const CATEGORY_BG_COLORS: Record<string, string> = {
   units2: "from-teal-900/20 to-teal-900/5",
   siege_machines: "from-zinc-800/20 to-zinc-800/5",
   traps: "from-red-900/20 to-red-900/5",
+  traps2: "from-red-900/20 to-red-900/5",
 };
 
 // ── 稀有度颜色 ───────────────────────────────

@@ -43,6 +43,7 @@ export interface RecommendationResult {
 
 function laneOf(category: string, usesBuilder: boolean): RecommendLane {
   if (category === "buildings2") return "建筑大师";
+  if (category === "traps2") return "建筑大师"; // 夜世界陷阱占建筑大师
   if (category === "heroes") return "工人";
   if (usesBuilder) return "工人";
   if (category === "units" || category === "spells" || category === "siege_machines") return "实验室";
@@ -72,6 +73,7 @@ function reasonFor(
     return "功能建筑，升满解锁更高上限";
   }
   if (category === "traps") return "陷阱补满，防守少个漏洞";
+  if (category === "traps2") return "夜世界陷阱，别落下";
   if (category === "helpers") return "助力升级，日常收益更高";
   if (category === "buildings2" || category === "units2" || category === "heroes2") {
     return "夜世界进度，别落下";
