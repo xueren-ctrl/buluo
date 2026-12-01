@@ -767,52 +767,54 @@ export default function HomePage() {
 
       <main className="min-h-screen flex flex-col px-3 py-5 md:px-6 md:py-8 max-w-2xl mx-auto app-shell">
 
-        {/* ======== 顶部工具栏：账号切换 + 历史入口 + 设置入口 + 主题切换 ======== */}
-        <div className="flex items-center justify-between gap-2 mb-4">
+        {/* ======== 顶部工具栏：账号切换 + 主题切换 ======== */}
+        <div className="flex items-center justify-between gap-2 mb-2">
           <AccountSwitcher onAccountChange={(acc) => setActiveAccount(acc)} />
-          <div className="flex items-center gap-1.5">
-            <Link
-              href="/accounts"
-              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
-              aria-label="多账号对比"
-            >
-              <span>👥</span>
-              <span className="hidden sm:inline">多账号</span>
-            </Link>
-            <Link
-              href="/history"
-              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
-              aria-label="历史记录"
-            >
-              <span>📜</span>
-              <span className="hidden sm:inline">历史</span>
-            </Link>
-            <Link
-              href="/progress"
-              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
-              aria-label="满级进度"
-            >
-              <span>📊</span>
-              <span className="hidden sm:inline">进度</span>
-            </Link>
-            <Link
-              href="/tools"
-              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
-              aria-label="小工具"
-            >
-              <span>🧮</span>
-              <span className="hidden sm:inline">工具</span>
-            </Link>
-            <Link
-              href="/settings"
-              className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1"
-              aria-label="设置"
-            >
-              <span>⚙️</span>
-              <span className="hidden sm:inline">设置</span>
-            </Link>
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
+        </div>
+
+        {/* ======== 导航入口：图标 + 文字常显，手机上也不只剩图标 ======== */}
+        <div className="flex items-center gap-1.5 mb-4 overflow-x-auto">
+          <Link
+            href="/accounts"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="多账号对比"
+          >
+            <span>👥</span>
+            <span>多账号</span>
+          </Link>
+          <Link
+            href="/history"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="历史记录"
+          >
+            <span>📜</span>
+            <span>历史</span>
+          </Link>
+          <Link
+            href="/progress"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="满级进度"
+          >
+            <span>📊</span>
+            <span>进度</span>
+          </Link>
+          <Link
+            href="/tools"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="小工具"
+          >
+            <span>🧮</span>
+            <span>工具</span>
+          </Link>
+          <Link
+            href="/settings"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="设置"
+          >
+            <span>⚙️</span>
+            <span>设置</span>
+          </Link>
         </div>
 
         {/* ======== Hero 区域 ======== */}
