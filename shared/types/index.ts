@@ -293,6 +293,13 @@ export interface VillageItem {
   targetLevel?: number;
   timerSeconds?: number;
   finishTime?: string;
+  /**
+   * 同一 (scId, 等级) 的实例数（导出里的 cnt，如 179 面同级城墙）；缺省 1。
+   * 解析器只在有 cnt 的条目上填（城墙/防御/陷阱等多份建筑），带 timer 的
+   * 升级中条目没有 cnt，恒为 1。总账按 count 计实例与剩余级数；基地评分、
+   * 推荐、工具页仍按条目处理，不受影响。
+   */
+  count?: number;
 }
 
 /**

@@ -260,6 +260,11 @@ const RAW_DATA: CocItemDef[] = [
   { scId: 12000008, category: "traps", zh: "骷髅陷阱", en: "Skeleton Trap", buildCategory: "defense", maxLevel: 6, upgradeTimeSec: [0,18000,28800,43200,604800,691200], thRequired: [8,8,9,10,18,19], priority: 4, usesBuilder: true },
   { scId: 12000016, category: "traps", zh: "飓风陷阱", en: "Tornado Trap", buildCategory: "defense", maxLevel: 3, upgradeTimeSec: [0,86400,172800], thRequired: [11,11,12], priority: 5, usesBuilder: true },
   { scId: 12000020, category: "traps", zh: "Giga Bomb", en: "Giga Bomb", buildCategory: "defense", maxLevel: 4, upgradeTimeSec: [0,345600,432000,1123200], thRequired: [17,17,17,18], priority: 5, usesBuilder: true },
+  // ============ 夜世界陷阱 traps2（2026-12-01 入库；SC ID + 逐级建造时间来自 chiefpansancolt 游戏数据包 builder/traps；大本要求按 buildings2 同口径 genTH 近似——夜世界实际以建筑大师大本营等级为准，快照未带该等级） ============
+  { scId: 12000010, category: "traps2", zh: "弹簧陷阱", en: "Spring Trap", buildCategory: "defense", maxLevel: 5, upgradeTimeSec: [0,3600,86400,172800,259200], thRequired: genTH(5,2,1), priority: 4, usesBuilder: true },
+  { scId: 12000011, category: "traps2", zh: "弹射陷阱", en: "Push Trap", buildCategory: "defense", maxLevel: 10, upgradeTimeSec: [0,300,1200,7200,14400,43200,57600,86400,129600,172800], thRequired: genTH(10,2,1), priority: 4, usesBuilder: true },
+  { scId: 12000013, category: "traps2", zh: "地雷", en: "Mine", buildCategory: "defense", maxLevel: 10, upgradeTimeSec: [0,1800,3600,7200,21600,43200,86400,129600,172800,216000], thRequired: genTH(10,2,1), priority: 5, usesBuilder: true },
+  { scId: 12000014, category: "traps2", zh: "巨型地雷", en: "Mega Mine", buildCategory: "defense", maxLevel: 10, upgradeTimeSec: [0,3600,10800,21600,43200,86400,129600,172800,259200,345600], thRequired: genTH(10,2,1), priority: 5, usesBuilder: true },
   // ============ 夜世界建筑 buildings2 ============
   // 中文名参考部落小工具 APK
   ...[

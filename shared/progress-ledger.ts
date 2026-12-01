@@ -20,8 +20,11 @@
  * - 用数据库的 getUpgradeTime（与 App 内其他地方同一口径）；
  *   正在升的那级按整级时间计，城墙不花时间（时间 0，只计级数）。
  * - 只算当前大本允许升到的级数（thRequired 超出当前大本的级数不计）。
- * - 快照里没有数据库定义的项目（如夜世界陷阱、制作站）不计入，
- *   在 skipped 里说明。
+ *   夜世界项目的大本要求也按家乡大本近似（与数据库 buildings2 /
+ *   traps2 的 genTH 口径一致，快照未带建筑大师大本营等级）。
+ * - 快照里没有数据库定义的项目（如制作站）不计入，在 skipped 里说明。
+ * - 份数：同一 (scId, 等级) 的多份建筑按导出里的 cnt 计（城墙 179 面
+ *   同级计 179 份），实例数、剩余级数、剩余时间都按份数乘。
  * - 边界误差：数据库的时间数组按“1 级起”编排，0 级（刚开建的
  *   第一级）和英雄 1→2 级的时间取不到，按 0 计， totals 会少算
  *   一点点（单个项目的首级时间，相对总量可忽略）。
@@ -110,6 +113,7 @@ const CATEGORY_ORDER = [
   "buildings2",
   "heroes2",
   "units2",
+  "traps2",
 ];
 
 const LANE_LABELS: Record<LaneId, string> = {
@@ -124,6 +128,7 @@ const LANE_LABELS: Record<LaneId, string> = {
 
 function laneOf(category: string, usesBuilder: boolean): LaneId {
   if (category === "buildings2") return "masterBuilder";
+  if (category === "traps2") return "masterBuilder"; // 夜世界陷阱占建筑大师
   if (category === "heroes") return "builder"; // 英雄升级占工人（见文件头注释）
   if (usesBuilder) return "builder";
   if (category === "units" || category === "spells" || category === "siege_machines") return "lab";
@@ -150,8 +155,10 @@ export function buildProgressLedger(snapshot: VillageSnapshot): ProgressLedger {
 
   for (const item of snapshot.items) {
     const def = getItemDef(item.scId);
+    // 同 (scId, 等级) 的份数（导出 cnt，缺省 1）
+    const n = item.count != null && item.count > 0 ? item.count : 1;
     if (!def) {
-      skippedCount++;
+      skippedCount += n;
       skippedLabels.add(ITEM_CATEGORY_LABELS[item.category] || item.category);
       continue;
     }
@@ -182,23 +189,23 @@ export function buildProgressLedger(snapshot: VillageSnapshot): ProgressLedger {
       };
       catMap.set(def.category, cat);
     }
-    cat.instances++;
-    if (cur >= def.maxLevel) cat.maxedInstances++;
-    else if (remainingLevels === 0) cat.thCappedInstances++;
-    cat.levelsDone += cur;
-    cat.levelsTotal += def.maxLevel;
-    cat.remainingLevels += remainingLevels;
-    cat.remainingSeconds += remainingSeconds;
+    cat.instances += n;
+    if (cur >= def.maxLevel) cat.maxedInstances += n;
+    else if (remainingLevels === 0) cat.thCappedInstances += n;
+    cat.levelsDone += cur * n;
+    cat.levelsTotal += def.maxLevel * n;
+    cat.remainingLevels += remainingLevels * n;
+    cat.remainingSeconds += remainingSeconds * n;
 
     const lane = laneOf(def.category, def.usesBuilder);
-    laneSeconds.set(lane, (laneSeconds.get(lane) ?? 0) + remainingSeconds);
+    laneSeconds.set(lane, (laneSeconds.get(lane) ?? 0) + remainingSeconds * n);
 
-    totalInstances++;
-    if (cur >= def.maxLevel) maxedInstances++;
-    else if (remainingLevels === 0) thCappedInstances++;
-    totalLevelsDone += cur;
-    totalLevels += def.maxLevel;
-    totalRemainingLevels += remainingLevels;
+    totalInstances += n;
+    if (cur >= def.maxLevel) maxedInstances += n;
+    else if (remainingLevels === 0) thCappedInstances += n;
+    totalLevelsDone += cur * n;
+    totalLevels += def.maxLevel * n;
+    totalRemainingLevels += remainingLevels * n;
   }
 
   const categories = Array.from(catMap.values())
