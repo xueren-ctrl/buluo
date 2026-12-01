@@ -1,7 +1,14 @@
 {
-  "version": "1.2.15",
+  "version": "1.2.16",
   "apkUrl": "/app-release.apk",
   "changelog": [
+    {
+      "version": "1.2.16",
+      "date": "2026-12-01",
+      "notes": [
+        "应用内更新改走网站地址优先：以前先从 GitHub 下载，国内手机网下慢、容易卡住；现在先从网站（Cloudflare）下载，GitHub 留作兜底，以后更新应该快得多"
+      ]
+    },
     {
       "version": "1.2.15",
       "date": "2026-12-01",
