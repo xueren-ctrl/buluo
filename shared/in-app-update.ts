@@ -5,9 +5,10 @@
  * 全程不打开浏览器。任一步失败时调用方回退到浏览器下载。
  *
  * 下载地址按顺序尝试：
- *   1. GitHub Release 的 APK 直链（checkForUpdate 原生模式返回的 apkUrl，
+ *   1. 网站自带的 /app-release.apk（Cloudflare CDN，国内手机网通常比
+ *      GitHub 快；发版后网站同步需要几分钟，见第 2 条兜底）
+ *   2. GitHub Release 的 APK 直链（checkForUpdate 原生模式返回的 apkUrl，
  *      发版后立刻可用，不用等网站同步）
- *   2. 网站自带的 /app-release.apk（本站同源文件，需 _headers 放行 CORS）
  */
 
 import { Filesystem, Directory } from "@capacitor/filesystem";
