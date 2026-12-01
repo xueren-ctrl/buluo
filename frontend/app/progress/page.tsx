@@ -125,8 +125,11 @@ export default function ProgressPage() {
                         }}
                       />
                     </div>
-                    <span className="text-muted shrink-0 w-20 text-right">
-                      串行 {formatRemaining(lane.serialSeconds)}
+                    <span className="text-muted shrink-0 w-24 text-right whitespace-nowrap">
+                      串行约
+                      {lane.serialSeconds >= 86400
+                        ? `${Math.ceil(lane.serialSeconds / 86400)}天`
+                        : formatRemaining(lane.serialSeconds)}
                     </span>
                   </div>
                 ))}
