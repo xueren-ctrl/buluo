@@ -7,18 +7,18 @@ import android.content.Context;
 import android.widget.RemoteViews;
 
 /**
- * 二分定位第五步（诊断用，临时分支 widget-minimal-test）。
- * 已知能显示的最小布局 + 真实布局的背景 drawable + 图标，
- * 零 RemoteViews 操作。区分“背景 drawable / 图标”还是
- * “真实布局的结构（weight / 嵌套 / View 分割线 / ellipsize）”。
- * - 如果这个能显示：背景和图标都没问题，问题在真实布局的结构里。
- * - 如果还是白版：元凶是背景 drawable 或图标，下一轮二者拆开测。
+ * 二分定位第六步（诊断用，临时分支 widget-minimal-test）。
+ * 真实布局（已去 Chronometer）+ 零 RemoteViews 操作，
+ * 只拆掉 <View> 分割线（布局里唯一不在 RemoteViews 官方支持
+ * 列表里的 View 类）。其余原封不动。
+ * - 如果这个能显示：分割线就是元凶，正式版改用 TextView 做分割线。
+ * - 如果还是白版：分割线洗清，下一轮拆 gone 的空态容器。
  */
 public class WidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_minimal);
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
         for (int appWidgetId : appWidgetIds) {
             appWidgetManager.updateAppWidget(appWidgetId, views);
         }
@@ -29,7 +29,7 @@ public class WidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName provider = new ComponentName(context, WidgetProvider.class);
         int[] ids = manager.getAppWidgetIds(provider);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_minimal);
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
         for (int id : ids) {
             manager.updateAppWidget(id, views);
         }
