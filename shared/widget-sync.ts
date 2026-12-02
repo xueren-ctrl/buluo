@@ -18,6 +18,7 @@
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { registerPlugin } from "@capacitor/core";
 import { getItemNameById, getUpgradeDisplay } from "./coc-assets";
+import { getUpgradeTime } from "./coc-database";
 import { log, warn } from "./logger";
 import { isNativeApp } from "./update-checker";
 import type { VillageSnapshot } from "./types";
@@ -32,11 +33,12 @@ const Widget = registerPlugin<WidgetPlugin>("Widget");
 /** 小组件数据文件名（原生端按此名读取） */
 export const WIDGET_DATA_FILE = "widget-data.json";
 
-/** 小组件上的一行升级：名字 + 分类 + 完成时间（Unix 毫秒） */
+/** 小组件上的一行升级：名字 + 分类 + 完成时间（Unix 毫秒）+ 进度 0-100（null = 总时长未知，不画进度条） */
 export interface WidgetUpgradeItem {
   name: string;
   category: string;
   finishesAt: number;
+  progress: number | null;
 }
 
 /** widget-data.json 的内容 */
@@ -92,7 +94,19 @@ export async function syncWidgetData(snapshot: VillageSnapshot): Promise<void> {
         const name = info
           ? `${info.zh} Lv${item.currentLevel}→${targetLevel}`
           : getUpgradeDisplay(item.category, item.scId, targetLevel).zh;
-        return { name, category: item.category, finishesAt };
+        // 进度条：总时长取数据库里这一级的升级耗时，剩余 = 完成时间 - 现在。
+        // 数据库没入库（助力/未知 ID）或总时长为 0 时 progress = null，
+        // 原生端不画进度条。
+        const totalSec = getUpgradeTime(item.scId, item.currentLevel);
+        const remainingSec = Math.max(0, (finishesAt - now) / 1000);
+        const progress =
+          totalSec > 0
+            ? Math.min(
+                100,
+                Math.max(0, Math.round((1 - remainingSec / totalSec) * 100))
+              )
+            : null;
+        return { name, category: item.category, finishesAt, progress };
       })
       .filter((u) => Number.isFinite(u.finishesAt) && u.finishesAt > now)
       // 助力排最后：三个助力共用同一个 helper_cooldown，时间又短，
