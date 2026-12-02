@@ -201,7 +201,7 @@ public class WidgetProvider extends AppWidgetProvider {
                     views.setViewVisibility(rowIds[i], View.VISIBLE);
                     views.setTextViewText(nameIds[i], data.nextUpgrades.get(i).name);
                     views.setTextViewText(dotIds[i], "●");
-                    views.setTextViewColor(dotIds[i],
+                    views.setTextColor(dotIds[i],
                             android.graphics.Color.parseColor(
                                     categoryColor(data.nextUpgrades.get(i).category)));
                     setCountdown(views, cdIds[i], data.nextUpgrades.get(i).finishesAt);
