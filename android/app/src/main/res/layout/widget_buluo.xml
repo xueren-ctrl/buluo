@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 桌面小组件布局（RemoteViews 只支持基础 View：LinearLayout/TextView/ImageView/Chronometer） -->
+<!-- 桌面小组件布局（RemoteViews 只用基础 View）
+     注意：不要用 <View> 做分割线——2026-12-02 实测它会让 OriginOS 宿主无法展开布局（白卡 + 转圈）；
+     倒计时用 TextView 纯文字（30 分钟刷新一次），不用 Chronometer。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -26,7 +28,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="部落小助手"
-                android:src="@drawable/ic_stat_icon" />
+                android:src="@mipmap/ic_launcher" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -54,13 +56,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:background="#E5D9B8" />
-
         <!-- 下 3 个升级：名字 + 倒计时 -->
         <LinearLayout
             android:id="@+id/widget_up1_row"
@@ -79,7 +74,7 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up1_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -105,7 +100,7 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up2_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -131,7 +126,7 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up3_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

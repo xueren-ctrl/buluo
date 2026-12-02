@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -32,14 +31,20 @@ import java.util.concurrent.TimeUnit;
  *   （应用内部 files 目录，与 Capacitor Filesystem Directory.Data
  *   是同一个位置：Context.getFilesDir()）
  * - 显示：村庄名/大本等级、工人忙闲、下 3 个升级的倒计时
- * - 倒计时用 Chronometer 的 countdown 模式（API 24+，minSdk 正好 24），
- *   系统自己每秒刷新，不需要我们轮询
+ * - 倒计时是 TextView 纯文字（“剩 2天3小时”），WorkManager 30 分钟
+ *   刷新一次 + 每次粘贴 JSON 后刷新。不用 Chronometer。
  * - 刷新：首次添加小组件时排一个 WorkManager 周期任务（30 分钟），
  *   读文件重渲染；点小组件打开 App
  * 排障要点（2026-12-02，iQOO Neo 9 Pro 实测白卡 + 转圈）：
  * - 装完 App 一次都没打开过时，安卓不会给它发任何广播（stopped 状态），
  *   onUpdate 根本不跑，桌面宿主就一直停在加载占位图上——这是代码修不了的，
  *   必须先打开 App 一次（再粘贴 JSON、删掉小组件重加）。
+ * - 元凶是布局里的 <View> 分割线：二分定位 6 轮证实，真实布局去掉
+ *   <View> 分割线后立刻能显示；Chronometer、setTextViewText、读文件、
+ *   WorkManager、背景 drawable、图标全部洗清。以后别再往小组件布局
+ *   里加 <View>（RemoteViews 官方支持列表里本来就没有它）。
+ * - 图标不要用 ic_stat_icon：它是纯白的状态栏图标，米色底上看不见；
+ *   用 @mipmap/ic_launcher（紫色盾牌）。
  * - updateWidget 全程包 try/catch：任何一步抛错都兜底推一张最简单的卡片，
  *   绝不能让宿主停在空白加载态。
  */
@@ -206,27 +211,26 @@ public class WidgetProvider extends AppWidgetProvider {
     }
 
     /**
-     * 给一行升级设置倒计时。
-     * Chronometer 的 base 用的是开机 elapsedRealtime 轴，不是墙上时间，
-     * 所以要把完成时间（Unix 毫秒）换算过去：base = 现在开机时长 + 剩余毫秒。
-     * 已完成的显示“已完成”，不启动倒计时。
+     * 给一行升级设置倒计时文字（“剩 2天3小时”/“剩 5小时20分”/“剩 45分”）。
+     * 倒计时是纯文字，不用 Chronometer：渲染时算一次，WorkManager
+     * 30 分钟刷新一次 + 每次粘贴 JSON 后刷新，精度够用。
+     * 已完成的显示“已完成”。
      */
-    private static void setCountdown(RemoteViews views, int chronometerId, long finishesAt) {
-        long remainingMs = finishesAt - System.currentTimeMillis();
-        if (remainingMs <= 0) {
-            // 已完成：停掉倒计时，显示文字。format 不能传 null：
-            // 个别 ROM 的 RemoteViews/Chronometer 实现对 null 更严格，
-            // 用 "%s" 占位，反正下一行就把文字改成“已完成”。
-            // 顺手把 countdown 也关掉，避免宿主复用旧视图时还留在倒计时模式。
-            views.setChronometer(chronometerId, 0, "%s", false);
-            views.setChronometerCountDown(chronometerId, false);
-            views.setTextViewText(chronometerId, "已完成");
-            return;
-        }
-        long base = SystemClock.elapsedRealtime() + remainingMs;
-        views.setChronometer(chronometerId, base, "剩 %s", true);
-        // countdown 模式（API 24+，minSdk 正好 24，无需版本判断）
-        views.setChronometerCountDown(chronometerId, true);
+    private static void setCountdown(RemoteViews views, int textViewId, long finishesAt) {
+        views.setTextViewText(textViewId, formatRemaining(finishesAt - System.currentTimeMillis()));
+    }
+
+    /** 剩余毫秒格式化成中文倒计时文字 */
+    private static String formatRemaining(long remainingMs) {
+        if (remainingMs <= 0) return "已完成";
+        long totalMinutes = remainingMs / 60000;
+        if (totalMinutes < 1) return "即将完成";
+        long days = totalMinutes / 1440;
+        long hours = (totalMinutes % 1440) / 60;
+        long minutes = totalMinutes % 60;
+        if (days > 0) return "剩 " + days + "天" + hours + "小时";
+        if (hours > 0) return "剩 " + hours + "小时" + minutes + "分";
+        return "剩 " + minutes + "分";
     }
 
     /** 从 files 目录读 widget-data.json，读不到/解析失败返回 null */
