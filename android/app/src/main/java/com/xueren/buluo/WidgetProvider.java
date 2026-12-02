@@ -123,15 +123,15 @@ public class WidgetProvider extends AppWidgetProvider {
             int[] cdIds = {R.id.widget_up1_cd, R.id.widget_up2_cd, R.id.widget_up3_cd};
             int[] rowIds = {R.id.widget_up1_row, R.id.widget_up2_row, R.id.widget_up3_row};
             for (int i = 0; i < 3; i++) {
-                if (i < data.nextUpgrades.length) {
+                if (i < data.nextUpgrades.size()) {
                     views.setViewVisibility(rowIds[i], View.VISIBLE);
-                    views.setTextViewText(nameIds[i], data.nextUpgrades[i].name);
-                    setCountdown(views, cdIds[i], data.nextUpgrades[i].finishesAt);
+                    views.setTextViewText(nameIds[i], data.nextUpgrades.get(i).name);
+                    setCountdown(views, cdIds[i], data.nextUpgrades.get(i).finishesAt);
                 } else {
                     views.setViewVisibility(rowIds[i], View.GONE);
                 }
             }
-            if (data.nextUpgrades.length == 0) {
+            if (data.nextUpgrades.isEmpty()) {
                 views.setViewVisibility(R.id.widget_no_upgrades, View.VISIBLE);
             } else {
                 views.setViewVisibility(R.id.widget_no_upgrades, View.GONE);
