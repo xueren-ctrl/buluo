@@ -173,29 +173,39 @@ public class WidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_data, View.VISIBLE);
             views.setViewVisibility(R.id.widget_empty, View.GONE);
 
-            // 标题：村庄名（没有名字就用玩家标签）+ 大本等级
+            // 标题：只放村庄名（没有名字就用玩家标签），不加大本等级——
+            // 标签本身就很长（#QG9U2G00U），再加“· 大本 17级”在卡片里放不下，
+            // 会被截成“大本…”（2026-12-02 用户截图）。大本等级放第二行。
             String title = data.playerName.isEmpty() ? data.playerTag : data.playerName;
-            if (data.townHall > 0) {
-                title += " · 大本 " + data.townHall + " 级";
-            }
             views.setTextViewText(R.id.widget_title, title);
-            views.setTextViewText(R.id.widget_workers,
-                    "工人 " + data.workersBusy + "/" + data.workersTotal + " 忙");
+            String workers = "工人 " + data.workersBusy + "/" + data.workersTotal + " 忙";
+            if (data.townHall > 0) {
+                workers = "大本 " + data.townHall + "级 · " + workers;
+            }
+            views.setTextViewText(R.id.widget_workers, workers);
 
             // 下 3 个升级：名字 + 倒计时（不足 3 个的行隐藏）
+            // 渲染时已经完成的也隐藏：数据是上次粘贴时写的，30 分钟刷新
+            // 只是重读同一份文件，到时间的那行会一直挂着“已完成”
+            // （2026-12-02 用户截图：三个助力全是“已完成”）。如果三行
+            // 全完成了，就显示“当前没有进行中的升级”。
+            int visibleRows = 0;
+            long now = System.currentTimeMillis();
             int[] nameIds = {R.id.widget_up1_name, R.id.widget_up2_name, R.id.widget_up3_name};
             int[] cdIds = {R.id.widget_up1_cd, R.id.widget_up2_cd, R.id.widget_up3_cd};
             int[] rowIds = {R.id.widget_up1_row, R.id.widget_up2_row, R.id.widget_up3_row};
             for (int i = 0; i < 3; i++) {
-                if (i < data.nextUpgrades.size()) {
+                if (i < data.nextUpgrades.size()
+                        && data.nextUpgrades.get(i).finishesAt > now) {
                     views.setViewVisibility(rowIds[i], View.VISIBLE);
                     views.setTextViewText(nameIds[i], data.nextUpgrades.get(i).name);
                     setCountdown(views, cdIds[i], data.nextUpgrades.get(i).finishesAt);
+                    visibleRows++;
                 } else {
                     views.setViewVisibility(rowIds[i], View.GONE);
                 }
             }
-            if (data.nextUpgrades.isEmpty()) {
+            if (visibleRows == 0) {
                 views.setViewVisibility(R.id.widget_no_upgrades, View.VISIBLE);
             } else {
                 views.setViewVisibility(R.id.widget_no_upgrades, View.GONE);
