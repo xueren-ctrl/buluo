@@ -30,8 +30,8 @@ import java.util.concurrent.TimeUnit;
  * - 数据来源：网页端解析村庄 JSON 后写入的 widget-data.json
  *   （应用内部 files 目录，与 Capacitor Filesystem Directory.Data
  *   是同一个位置：Context.getFilesDir()）
- * - 显示：紫色渐变品牌顶栏（图标 + 村庄名/大本 + 工人圆点），白底卡片，
- *   每行升级一张小卡片：分类彩点 + 名字 + 倒计时药丸 + 紫色进度条
+ * - 显示：紫色渐变品牌顶栏（图标 + 村庄名/大本），白底卡片，
+ *   每行升级一张小卡片：分类彩点 + 名字（独占一行）+ 紫色进度条 + 倒计时药丸
  * - 倒计时是 TextView 纯文字（“剩 2天3小时”），WorkManager 30 分钟
  *   刷新一次 + 每次粘贴 JSON 后刷新。不用 Chronometer。
  * - 刷新：首次添加小组件时排一个 WorkManager 周期任务（30 分钟），
@@ -146,7 +146,6 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.widget_empty, View.GONE);
         views.setTextViewText(R.id.widget_title, "部落小助手");
         views.setTextViewText(R.id.widget_workers, "打开 App 查看升级进度");
-        views.setViewVisibility(R.id.widget_worker_dots, View.GONE);
         views.setViewVisibility(R.id.widget_data, View.GONE);
         views.setViewVisibility(R.id.widget_empty, View.GONE);
         views.setViewVisibility(R.id.widget_up1_row, View.GONE);
@@ -173,7 +172,6 @@ public class WidgetProvider extends AppWidgetProvider {
             // 无数据：顶栏显示引导，隐藏数据区
             views.setTextViewText(R.id.widget_title, "部落小助手");
             views.setTextViewText(R.id.widget_workers, "打开 App 查看升级进度");
-            views.setViewVisibility(R.id.widget_worker_dots, View.GONE);
             views.setViewVisibility(R.id.widget_data, View.GONE);
             views.setViewVisibility(R.id.widget_empty, View.VISIBLE);
         } else {
@@ -191,25 +189,6 @@ public class WidgetProvider extends AppWidgetProvider {
             }
             views.setTextViewText(R.id.widget_workers, workers);
 
-            // 工人圆点：亮白 = 忙，淡紫 = 闲；只显示实际有的工人数
-            int[] wIds = {R.id.widget_w1, R.id.widget_w2, R.id.widget_w3,
-                    R.id.widget_w4, R.id.widget_w5, R.id.widget_w6};
-            if (data.workersTotal > 0) {
-                views.setViewVisibility(R.id.widget_worker_dots, View.VISIBLE);
-                for (int w = 0; w < wIds.length; w++) {
-                    if (w < data.workersTotal) {
-                        views.setViewVisibility(wIds[w], View.VISIBLE);
-                        views.setTextColor(wIds[w],
-                                android.graphics.Color.parseColor(
-                                        w < data.workersBusy ? "#FFFFFF" : "#B79CFF"));
-                    } else {
-                        views.setViewVisibility(wIds[w], View.GONE);
-                    }
-                }
-            } else {
-                views.setViewVisibility(R.id.widget_worker_dots, View.GONE);
-            }
-
             // 下 3 个升级：名字 + 倒计时 + 进度条（不足 3 个的行隐藏）
             // 渲染时已经完成的也隐藏：数据是上次粘贴时写的，30 分钟刷新
             // 只是重读同一份文件，到时间的那行会一直挂着“已完成”
@@ -224,6 +203,7 @@ public class WidgetProvider extends AppWidgetProvider {
             int[] rowIds = {R.id.widget_up1_row, R.id.widget_up2_row, R.id.widget_up3_row};
             for (int i = 0; i < 3; i++) {
                 if (i < data.nextUpgrades.size()
+                        && !data.nextUpgrades.get(i).name.isEmpty()
                         && data.nextUpgrades.get(i).finishesAt > now) {
                     views.setViewVisibility(rowIds[i], View.VISIBLE);
                     views.setTextViewText(nameIds[i], data.nextUpgrades.get(i).name);
