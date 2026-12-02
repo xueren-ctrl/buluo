@@ -16,10 +16,18 @@
  *   绝不能影响解析主流程。
  */
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
+import { registerPlugin } from "@capacitor/core";
 import { getItemNameById, getUpgradeDisplay } from "./coc-assets";
 import { log, warn } from "./logger";
 import { isNativeApp } from "./update-checker";
 import type { VillageSnapshot } from "./types";
+
+/** 原生小组件刷新插件接口（WidgetPlugin.java） */
+interface WidgetPlugin {
+  refresh(): Promise<{ ok: boolean }>;
+}
+
+const Widget = registerPlugin<WidgetPlugin>("Widget");
 
 /** 小组件数据文件名（原生端按此名读取） */
 export const WIDGET_DATA_FILE = "widget-data.json";
@@ -117,6 +125,16 @@ export async function syncWidgetData(snapshot: VillageSnapshot): Promise<void> {
       directory: Directory.Data,
       encoding: Encoding.UTF8,
     });
+    // 写完立刻让原生小组件重渲染：小组件平时只在添加时和 WorkManager
+    // 每 30 分钟刷新一次，不通知它的话，桌面要等半小时才看到新数据
+    // （2026-12-02 用户实测：粘贴新 JSON 后 App 更新了，小组件还显示旧数据）。
+    // 通知失败也不影响解析主流程，30 分钟后自动刷新会补上。
+    try {
+      await Widget.refresh();
+      log("widget-sync: 已通知原生小组件刷新");
+    } catch (e) {
+      warn("widget-sync: 通知小组件刷新失败（30 分钟后自动刷新）", e);
+    }
     log(
       `widget-sync: 已写入 ${WIDGET_DATA_FILE}，下 ${nextUpgrades.length} 个升级，工人忙 ${data.workersBusy}/${data.workersTotal}`
     );
