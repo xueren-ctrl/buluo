@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 最小测试小组件布局（诊断用）：纯色背景 + 两行字，没有 drawable、没有 Chronometer -->
+<!-- 诊断5：最小布局 + 真实布局的背景 drawable + 图标（其余不动）。
+     测试1 的最小布局能显示；测试2/3/4 的真实布局都白版。
+     这一版在已知能显示的最小布局上只加两样最可疑的东西，
+     区分“背景 drawable / 图标”还是“真实布局的结构（weight/嵌套/View/ellipsize）”。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFF8E7"
+    android:background="@drawable/widget_background"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="12dp">
 
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:contentDescription="部落小助手"
+        android:src="@drawable/ic_stat_icon" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="测试小组件"
         android:textColor="#3A2E1A"
         android:textSize="18sp"
