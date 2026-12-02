@@ -15,6 +15,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // 注册原生插件：系统设置页跳转（电池优化/自启动/通知设置等）
         registerPlugin(SettingsOpenerPlugin.class);
+        // 注册原生插件：桌面小组件立即刷新（粘贴 JSON 后调）
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         hideSystemBars();
         startBackgroundService();

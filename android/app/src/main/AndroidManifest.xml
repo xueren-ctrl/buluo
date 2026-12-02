@@ -44,6 +44,19 @@
                 android:name="android.app.PROPERTY_FOREGROUND_SERVICE_TYPE"
                 android:value="specialUse" />
         </service>
+
+        <!-- 桌面小组件：升级倒计时 + 工人状态（exported=true，系统要发 APPWIDGET_UPDATE） -->
+        <receiver
+            android:name=".WidgetProvider"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/buluo_widget_info" />
+        </receiver>
     </application>
 
     <!-- Permissions -->

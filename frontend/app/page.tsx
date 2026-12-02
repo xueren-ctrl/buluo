@@ -44,6 +44,7 @@ import {
   type CompletionStatsData,
 } from "@/lib/completion-stats";
 import { createScheduler, type Scheduler } from "@/lib/upgrade-scheduler";
+import { syncWidgetData } from "@/lib/widget-sync";
 import { clearMonthlyCard } from "@/lib/monthly-card";
 import {
   checkForUpdate,
@@ -513,6 +514,9 @@ export default function HomePage() {
     if (res.village) {
       setVillage(res.village);
       await saveVillage(res.village);
+      // 桌面小组件：同步一份压缩数据到原生端可读的 widget-data.json
+      // （内部已 try/catch，失败不影响解析主流程）
+      await syncWidgetData(res.village);
     }
 
     setUpgrades(res.upgrades);
@@ -806,6 +810,14 @@ export default function HomePage() {
           >
             <span>🧮</span>
             <span>工具</span>
+          </Link>
+          <Link
+            href="/layouts"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="阵型库"
+          >
+            <span>🏰</span>
+            <span>阵型库</span>
           </Link>
           <Link
             href="/settings"
