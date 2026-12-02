@@ -7,22 +7,20 @@ import android.content.Context;
 import android.widget.RemoteViews;
 
 /**
- * 二分定位第二步（诊断用，临时分支 widget-minimal-test）。
- * 真实布局 widget_buluo + 最小逻辑：只填标题和工人数就推过去。
- * 没有 WorkManager、没有读文件、没有 Chronometer 调用、没有 PendingIntent。
- * 用途：区分“布局本身有问题”还是“Provider 运行时逻辑有问题”。
- * - 如果这个能加上：布局和 drawable 没问题，问题在 Provider 逻辑里
- *   （读文件 / Chronometer / PendingIntent / WorkManager 其中之一）。
- * - 如果这个也加不上：问题在 widget_buluo 布局本身（某处导致宿主
- *   无法展开）或 previewLayout 上，下一步再拆布局。
+ * 二分定位第四步（诊断用，临时分支 widget-minimal-test）。
+ * 真实布局（已去 Chronometer）+ 零 RemoteViews 操作：直接推布局，
+ * 不调用 setTextViewText、不读文件、没有 PendingIntent、没有 WorkManager。
+ * 用途：测试2/3 都失败后，剩下两个变量——(a) 布局内容本身，
+ * (b) setTextViewText 这类 RemoteViews 操作。这一版去掉 (b)，只留 (a)。
+ * - 如果这个能显示：setTextViewText 之类的操作就是元凶。
+ * - 如果还是白版：布局内容本身有问题（背景 drawable / 图标 /
+ *   weight / 嵌套 / visibility），下一轮再拆布局。
  */
 public class WidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
-        views.setTextViewText(R.id.widget_title, "部落小助手");
-        views.setTextViewText(R.id.widget_workers, "工人 3/5 忙");
         for (int appWidgetId : appWidgetIds) {
             appWidgetManager.updateAppWidget(appWidgetId, views);
         }
@@ -34,8 +32,6 @@ public class WidgetProvider extends AppWidgetProvider {
         ComponentName provider = new ComponentName(context, WidgetProvider.class);
         int[] ids = manager.getAppWidgetIds(provider);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
-        views.setTextViewText(R.id.widget_title, "部落小助手");
-        views.setTextViewText(R.id.widget_workers, "工人 3/5 忙");
         for (int id : ids) {
             manager.updateAppWidget(id, views);
         }
