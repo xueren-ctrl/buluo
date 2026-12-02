@@ -193,12 +193,17 @@ public class WidgetProvider extends AppWidgetProvider {
             long now = System.currentTimeMillis();
             int[] nameIds = {R.id.widget_up1_name, R.id.widget_up2_name, R.id.widget_up3_name};
             int[] cdIds = {R.id.widget_up1_cd, R.id.widget_up2_cd, R.id.widget_up3_cd};
+            int[] dotIds = {R.id.widget_up1_dot, R.id.widget_up2_dot, R.id.widget_up3_dot};
             int[] rowIds = {R.id.widget_up1_row, R.id.widget_up2_row, R.id.widget_up3_row};
             for (int i = 0; i < 3; i++) {
                 if (i < data.nextUpgrades.size()
                         && data.nextUpgrades.get(i).finishesAt > now) {
                     views.setViewVisibility(rowIds[i], View.VISIBLE);
                     views.setTextViewText(nameIds[i], data.nextUpgrades.get(i).name);
+                    views.setTextViewText(dotIds[i], "●");
+                    views.setTextViewColor(dotIds[i],
+                            android.graphics.Color.parseColor(
+                                    categoryColor(data.nextUpgrades.get(i).category)));
                     setCountdown(views, cdIds[i], data.nextUpgrades.get(i).finishesAt);
                     visibleRows++;
                 } else {
@@ -228,6 +233,28 @@ public class WidgetProvider extends AppWidgetProvider {
      */
     private static void setCountdown(RemoteViews views, int textViewId, long finishesAt) {
         views.setTextViewText(textViewId, formatRemaining(finishesAt - System.currentTimeMillis()));
+    }
+
+    /** 行首圆点的颜色：按升级分类配色，一眼看出是哪类升级 */
+    private static String categoryColor(String category) {
+        if (category == null) return "#7A6A45";
+        switch (category) {
+            case "buildings": return "#D97706";   // 建筑：琥珀
+            case "guardians": return "#0D9488";   // 守卫：青
+            case "traps": return "#DC2626";       // 陷阱：红
+            case "heroes": return "#7C3AED";      // 英雄：紫
+            case "units": return "#2563EB";       // 兵种：蓝
+            case "spells": return "#4F46E5";      // 法术：靛
+            case "siege_machines": return "#52525B"; // 攻城机器：灰
+            case "pets": return "#EA580C";        // 宠物：橙
+            case "equipment": return "#CA8A04";   // 装备：黄
+            case "helpers": return "#E11D48";     // 助力：玫红
+            case "buildings2":
+            case "heroes2":
+            case "units2":
+            case "traps2": return "#64748B";      // 夜世界：石板灰
+            default: return "#7A6A45";
+        }
     }
 
     /** 剩余毫秒格式化成中文倒计时文字 */
@@ -272,6 +299,7 @@ public class WidgetProvider extends AppWidgetProvider {
                         if (item == null) continue;
                         WidgetUpgrade u = new WidgetUpgrade();
                         u.name = item.optString("name", "");
+                        u.category = item.optString("category", "");
                         u.finishesAt = item.optLong("finishesAt", 0);
                         data.nextUpgrades.add(u);
                     }
@@ -297,6 +325,7 @@ public class WidgetProvider extends AppWidgetProvider {
 
     private static class WidgetUpgrade {
         String name = "";
+        String category = "";
         long finishesAt;
     }
 }

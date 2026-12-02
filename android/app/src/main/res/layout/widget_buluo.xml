@@ -23,13 +23,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
 
             <ImageView
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:contentDescription="部落小助手"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@mipmap/ic_launcher_foreground" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -71,7 +73,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/widget_up1_dot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="●"
+                android:textColor="#D97706"
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/widget_up1_name"
@@ -87,6 +100,11 @@
                 android:id="@+id/widget_up1_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/widget_cd_pill"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
                 android:textColor="#2F7D32"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -98,7 +116,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/widget_up2_dot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="●"
+                android:textColor="#D97706"
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/widget_up2_name"
@@ -114,6 +143,11 @@
                 android:id="@+id/widget_up2_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/widget_cd_pill"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
                 android:textColor="#2F7D32"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -125,7 +159,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/widget_up3_dot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="●"
+                android:textColor="#D97706"
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/widget_up3_name"
@@ -141,6 +186,11 @@
                 android:id="@+id/widget_up3_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/widget_cd_pill"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
                 android:textColor="#2F7D32"
                 android:textSize="14sp"
                 android:textStyle="bold" />
