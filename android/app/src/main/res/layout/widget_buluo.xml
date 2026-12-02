@@ -14,7 +14,8 @@
     <LinearLayout
         android:id="@+id/widget_data"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
         android:orientation="vertical">
 
         <!-- 标题行：图标 + 村庄名/大本 + 工人 -->
@@ -25,8 +26,8 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:contentDescription="部落小助手"
                 android:src="@mipmap/ic_launcher" />
 
@@ -44,7 +45,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="#3A2E1A"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -55,6 +56,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- 分割线：用 TextView（<View> 会让 OriginOS 白卡，绝不能用） -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="#E5D9B8" />
 
         <!-- 下 3 个升级：名字 + 倒计时 -->
         <LinearLayout
@@ -72,21 +81,22 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#3A2E1A"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widget_up1_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/widget_up2_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -98,21 +108,22 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#3A2E1A"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widget_up2_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/widget_up3_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -124,14 +135,15 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#3A2E1A"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widget_up3_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- 没有进行中的升级时显示 -->
@@ -148,7 +160,7 @@
             android:id="@+id/widget_updated"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:textColor="#A08C5A"
             android:textSize="11sp" />
     </LinearLayout>
@@ -173,7 +185,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="打开 App 粘贴村庄 JSON，&#10;就能在桌面看升级倒计时"
             android:textColor="#7A6A45"

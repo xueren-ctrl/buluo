@@ -57,7 +57,11 @@ const HOME_BUILDER_CATEGORIES = new Set([
 /**
  * 把村庄快照压缩成 widget-data.json 并写入 Directory.Data。
  * - 升级名：有中文名就拼成“加农炮 Lv13→14”，没入库的用分类兜底名
- * - 只取还没完成的升级（finishesAt > 现在），按完成时间取前 3 个
+ * - 只取还没完成的升级（finishesAt > 现在），按完成时间取前 3 个；
+ *   助力（helpers）排在最后：它们升级时间短、三个共用同一个
+ *   helper_cooldown，排前面会把三个格子全占了，建筑/英雄反而看不到
+ *   （2026-12-02 用户反馈：小组件全是工人助手）。只有非助力的升级
+ *   不足 3 个时，才用助力补位
  * - 工人忙数只计家乡工人线，夜世界（建筑大师）不计入
  */
 export async function syncWidgetData(snapshot: VillageSnapshot): Promise<void> {
@@ -83,7 +87,14 @@ export async function syncWidgetData(snapshot: VillageSnapshot): Promise<void> {
         return { name, category: item.category, finishesAt };
       })
       .filter((u) => Number.isFinite(u.finishesAt) && u.finishesAt > now)
-      .sort((a, b) => a.finishesAt - b.finishesAt)
+      // 助力排最后：三个助力共用同一个 helper_cooldown，时间又短，
+      // 按时间排会把三个格子全占了。先排非助力，再用助力补位。
+      .sort(
+        (a, b) =>
+          (a.category === "helpers" ? 1 : 0) -
+            (b.category === "helpers" ? 1 : 0) ||
+          a.finishesAt - b.finishesAt
+      )
       .slice(0, 3);
 
     const busy = upgrading.filter((item) =>
