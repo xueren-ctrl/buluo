@@ -79,12 +79,13 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up1_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:text="剩 --" />
         </LinearLayout>
 
         <LinearLayout
@@ -105,12 +106,13 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up2_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:text="剩 --" />
         </LinearLayout>
 
         <LinearLayout
@@ -131,12 +133,13 @@
                 android:textColor="#3A2E1A"
                 android:textSize="13sp" />
 
-            <Chronometer
+            <TextView
                 android:id="@+id/widget_up3_cd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#2F7D32"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:text="剩 --" />
         </LinearLayout>
 
         <!-- 没有进行中的升级时显示 -->
