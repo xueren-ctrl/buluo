@@ -6,6 +6,8 @@
  * 默认按你的大本等级筛选。
  * 诚实标注：有 gameUrl 的显示“复制游戏链接”；没有的只显示
  * “去源站查看 / 复制”，绝不冒充一键进游戏。
+ * 配图：有 image 的卡片顶部显示本地阵型预览图（点图或“预览阵型”
+ * 打开全屏浮层看大图）；没图的条目保持纯文字卡片。
  */
 "use client";
 
@@ -16,6 +18,7 @@ import {
   LAYOUTS,
   LAYOUT_CATEGORIES,
   categoryMeta,
+  type BaseLayout,
   type LayoutCategory,
 } from "@/lib/layouts-data";
 import type { VillageSnapshot } from "@/lib/types";
@@ -60,6 +63,8 @@ export default function LayoutsPage() {
   const [thPrefilled, setThPrefilled] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  // 全屏预览浮层：null = 关闭；打开/关闭不碰 th/cat，筛选状态不变
+  const [preview, setPreview] = useState<BaseLayout | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -87,6 +92,21 @@ export default function LayoutsPage() {
       setThPrefilled(true);
     }
   }, [snapshot, thPrefilled]);
+
+  // 预览打开时：按 Esc 关闭 + 锁住背后滚动
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [preview]);
 
   const filtered = useMemo(
     () =>
@@ -157,7 +177,7 @@ export default function LayoutsPage() {
                   active={cat === c.value}
                   onClick={() => setCat(c.value)}
                 >
-                  {c.emoji} {c.label}
+                  {c.label}
                 </Chip>
               ))}
             </div>
@@ -173,7 +193,6 @@ export default function LayoutsPage() {
           {/* ======== 阵型列表 ======== */}
           {filtered.length === 0 ? (
             <div className="coc-card p-8 text-center">
-              <p className="text-3xl mb-2">🏰</p>
               <p className="text-main text-sm font-medium">没有符合的阵型</p>
               <p className="text-muted text-xs mt-1">换个大本或类型筛选试试</p>
             </div>
@@ -182,53 +201,77 @@ export default function LayoutsPage() {
               const meta = categoryMeta(l.category);
               const copied = copiedId === l.id;
               return (
-                <article key={l.id} className="coc-card p-4">
-                  <div className="flex items-start gap-3">
-                    <span className="coc-icon-tile text-2xl w-11 h-11 flex items-center justify-center shrink-0">
-                      {meta.emoji}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h2 className="text-main text-sm font-bold">{l.name}</h2>
-                        <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
-                          {l.townHall} 本
-                        </span>
-                        <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
-                          {meta.label}
-                        </span>
-                      </div>
-                      <p className="text-sub text-xs mt-1 leading-5">{l.desc}</p>
-                      <p className="text-muted text-[11px] mt-1">
-                        来源：
-                        <a
-                          href={l.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline"
-                        >
-                          {l.source}
-                        </a>
-                      </p>
+                <article key={l.id} className="coc-card overflow-hidden">
+                  {/* 有图：顶部缩略图（16/10），点图打开全屏预览 */}
+                  {l.image && (
+                    <button
+                      type="button"
+                      onClick={() => setPreview(l)}
+                      className="block w-full relative"
+                      aria-label={`预览阵型：${l.name}`}
+                    >
+                      <img
+                        src={l.image}
+                        alt={`${l.name} 阵型预览图`}
+                        className="w-full object-cover block"
+                        style={{ aspectRatio: "16 / 10" }}
+                        loading="lazy"
+                      />
+                      <span className="absolute bottom-2 right-2 text-[11px] text-white bg-black/55 rounded px-2 py-0.5">
+                        点击查看大图
+                      </span>
+                    </button>
+                  )}
+                  <div className="p-4">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h2 className="text-main text-sm font-bold">{l.name}</h2>
+                      <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
+                        {l.townHall} 本
+                      </span>
+                      <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
+                        {meta.label}
+                      </span>
                     </div>
-                  </div>
-                  <div className="mt-3">
-                    {l.gameUrl ? (
-                      <button
-                        className="coc-btn text-xs w-full"
-                        onClick={() => copyGameLink(l.id, l.gameUrl!)}
-                      >
-                        {copied ? "✓ 已复制，去游戏里打开导入" : "📋 复制游戏链接"}
-                      </button>
-                    ) : (
+                    <p className="text-sub text-xs mt-1 leading-5">{l.desc}</p>
+                    <p className="text-muted text-[11px] mt-1">
+                      来源：
                       <a
                         href={l.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="coc-btn-secondary text-xs w-full"
+                        className="underline"
                       >
-                        🔗 去源站查看 / 复制
+                        {l.source}
                       </a>
-                    )}
+                    </p>
+                    <div className="mt-3 flex gap-2">
+                      {l.image && (
+                        <button
+                          type="button"
+                          className="coc-btn-secondary text-xs shrink-0"
+                          onClick={() => setPreview(l)}
+                        >
+                          预览阵型
+                        </button>
+                      )}
+                      {l.gameUrl ? (
+                        <button
+                          className="coc-btn text-xs flex-1"
+                          onClick={() => copyGameLink(l.id, l.gameUrl!)}
+                        >
+                          {copied ? "已复制，去游戏里打开导入" : "复制游戏链接"}
+                        </button>
+                      ) : (
+                        <a
+                          href={l.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="coc-btn-secondary text-xs flex-1 text-center"
+                        >
+                          去源站查看 / 复制
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -236,6 +279,83 @@ export default function LayoutsPage() {
           )}
         </div>
       </main>
+
+      {/* ======== 全屏预览浮层 ======== */}
+      {preview && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3"
+          onClick={() => setPreview(null)}
+        >
+          <div
+            className="coc-card max-w-2xl w-full max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2 p-4 pb-0">
+              <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                <h2 className="text-main text-base font-bold">{preview.name}</h2>
+                <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
+                  {preview.townHall} 本
+                </span>
+                <span className="text-[11px] text-muted border border-[var(--border-light)] rounded px-1.5 py-0.5">
+                  {categoryMeta(preview.category).label}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreview(null)}
+                className="coc-btn-secondary text-sm !py-1 !px-2.5 shrink-0"
+                aria-label="关闭预览"
+              >
+                ✕
+              </button>
+            </div>
+            {preview.image && (
+              <div className="p-4 pb-0">
+                <img
+                  src={preview.image}
+                  alt={`${preview.name} 阵型大图`}
+                  className="w-full h-auto max-h-[62vh] object-contain bg-black rounded"
+                />
+              </div>
+            )}
+            <div className="p-4">
+              <p className="text-sub text-xs leading-5">{preview.desc}</p>
+              <p className="text-muted text-[11px] mt-1">
+                来源：
+                <a
+                  href={preview.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  {preview.source}
+                </a>
+              </p>
+              <div className="mt-3">
+                {preview.gameUrl ? (
+                  <button
+                    className="coc-btn text-xs w-full"
+                    onClick={() => copyGameLink(preview.id, preview.gameUrl!)}
+                  >
+                    {copiedId === preview.id
+                      ? "已复制，去游戏里打开导入"
+                      : "复制游戏链接"}
+                  </button>
+                ) : (
+                  <a
+                    href={preview.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="coc-btn-secondary text-xs w-full text-center"
+                  >
+                    去源站查看 / 复制
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

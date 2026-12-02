@@ -12,6 +12,13 @@
  * - 若某条将来拿不到游戏内链接，只能填 sourceUrl、不填 gameUrl，
  *   页面会显示“去源站查看 / 复制”，绝不冒充一键进游戏。
  *
+ * 配图（2026-12-02）：每条的 image 是从来源站页面上亲手核对过的阵型图
+ * （ClashCodes 列表页按 Base 序号逐条跟游戏链接核对 gameUrl id；
+ * clashofclans-layouts.com 详情页是原图），下载到本地
+ * frontend/public/layouts/ 自托管，不 hotlink。5 条 17 本（war-1/2、
+ * trophy-1/2、hybrid-1）无图：其来源页 10-best-th17-base-links
+ * 抓取超时无法重试，留空等以后补。
+ *
  * 来源站（核实于 2026-12-02）：
  * - ClashCodes（clashcodes.com）：列表页，每条都有“Base Link | Copy Layout”
  * - Clash of Clans Layouts（clashofclans-layouts.com）：详情页有
@@ -35,17 +42,19 @@ export interface BaseLayout {
   sourceUrl: string;
   /** 游戏内复制链接（核实过的才有；没有就只显示来源页入口） */
   gameUrl?: string;
+  /** 本地阵型预览图（frontend/public/layouts/<id>.jpg，2026-12-02 从来源站下载；
+      没有的条目不填，卡片保持文字样式） */
+  image?: string;
 }
 
 export const LAYOUT_CATEGORIES: {
   value: LayoutCategory;
   label: string;
-  emoji: string;
 }[] = [
-  { value: "war", label: "战争", emoji: "⚔️" },
-  { value: "farming", label: "打资源", emoji: "🌾" },
-  { value: "trophy", label: "冲杯", emoji: "🏆" },
-  { value: "hybrid", label: "混合", emoji: "🔀" },
+  { value: "war", label: "战争" },
+  { value: "farming", label: "打资源" },
+  { value: "trophy", label: "冲杯" },
+  { value: "hybrid", label: "混合" },
 ];
 
 export function categoryMeta(category: LayoutCategory) {
@@ -62,6 +71,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "蛋糕炮台溅射加爆炸，克制成群推进的投掷手，部落战 / CWL 主力阵",
     source: "ClashCodes",
     sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
+    image: "/layouts/th17-war-1.jpg",
     gameUrl:
       "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vkMQBoHW_0buKGwMYYKD",
   },
@@ -73,12 +83,14 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "多隔间拖住陨石魔像，层层消耗，不让它直捣大本",
     source: "ClashCodes",
     sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
+    image: "/layouts/th17-war-2.jpg",
     gameUrl:
       "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vks5oBboTa7hozS4wLd6",
   },
   // ── 17 本 · 打资源（ClashCodes：Top 10 TH17 Farming Bases）──
   {
     id: "th17-farm-1",
+    image: "/layouts/th17-farm-1.jpg",
     townHall: 17,
     category: "farming",
     name: "混合打资源·黑油保护",
@@ -91,6 +103,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th17-farm-2",
+    image: "/layouts/th17-farm-2.jpg",
     townHall: 17,
     category: "farming",
     name: "双狂暴·资源保护阵",
@@ -110,6 +123,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "中央蛋糕炮台加地狱塔，传奇联赛里守住不被三星",
     source: "ClashCodes",
     sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
+    image: "/layouts/th17-trophy-1.jpg",
     gameUrl:
       "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vtpsXIP57PiU0cx8oUHy",
   },
@@ -121,6 +135,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "防御分开站，女皇冠军一次清不掉几个关键防御",
     source: "ClashCodes",
     sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
+    image: "/layouts/th17-trophy-2.jpg",
     gameUrl:
       "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vt_oI-njsVFJxgs06ca_",
   },
@@ -133,11 +148,13 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "大本周大片死区，部队打不到大本，只能绕路吃伤害",
     source: "ClashCodes",
     sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
+    image: "/layouts/th17-hybrid-1.jpg",
     gameUrl:
       "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vtznQYLXwz_2YDAXmwA-",
   },
   {
     id: "th17-hybrid-2",
+    image: "/layouts/th17-hybrid-2.jpg",
     townHall: 17,
     category: "hybrid",
     name: "地面+空中·混合阵",
@@ -152,6 +169,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 16 本 · 战争（ClashCodes：10 Latest TH16 Bases | War & Ranked）──
   {
     id: "th16-war-1",
+    image: "/layouts/th16-war-1.jpg",
     townHall: 16,
     category: "war",
     name: "双毒塔·大本死区阵",
@@ -164,6 +182,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th16-war-2",
+    image: "/layouts/th16-war-2.jpg",
     townHall: 16,
     category: "war",
     name: "巨石碑·防二星部落战阵",
@@ -177,6 +196,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 16 本 · 打资源（ClashCodes：TH16 Farming Bases）──
   {
     id: "th16-farm-1",
+    image: "/layouts/th16-farm-1.jpg",
     townHall: 16,
     category: "farming",
     name: "打资源·全能防护阵",
@@ -189,6 +209,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th16-farm-2",
+    image: "/layouts/th16-farm-2.jpg",
     townHall: 16,
     category: "farming",
     name: "黑油防御·打资源阵",
@@ -202,6 +223,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 16 本 · 冲杯（ClashCodes：10 Latest TH16 Bases | War & Ranked）──
   {
     id: "th16-trophy-1",
+    image: "/layouts/th16-trophy-1.jpg",
     townHall: 16,
     category: "trophy",
     name: "传奇熔电龙阵",
@@ -214,6 +236,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th16-trophy-2",
+    image: "/layouts/th16-trophy-2.jpg",
     townHall: 16,
     category: "trophy",
     name: "联赛·奖杯保护阵",
@@ -227,6 +250,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 16 本 · 混合（Clash of Clans Layouts 详情页，站内标注 Hybrid）──
   {
     id: "th16-hybrid-1",
+    image: "/layouts/th16-hybrid-1.jpg",
     townHall: 16,
     category: "hybrid",
     name: "奖杯防御·混合阵 #72",
@@ -238,6 +262,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th16-hybrid-2",
+    image: "/layouts/th16-hybrid-2.jpg",
     townHall: 16,
     category: "hybrid",
     name: "满级混合阵 #74",
@@ -251,6 +276,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 15 本 · 战争（ClashCodes：TH15 Legend Base Links）──
   {
     id: "th15-war-1",
+    image: "/layouts/th15-war-1.jpg",
     townHall: 15,
     category: "war",
     name: "双狂暴·部落战阵",
@@ -263,6 +289,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th15-war-2",
+    image: "/layouts/th15-war-2.jpg",
     townHall: 15,
     category: "war",
     name: "防树根骑手·联赛阵",
@@ -276,6 +303,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 15 本 · 打资源（Clash of Clans Layouts 详情页）──
   {
     id: "th15-farm-1",
+    image: "/layouts/th15-farm-1.jpg",
     townHall: 15,
     category: "farming",
     name: "打资源·防二星 #40",
@@ -287,6 +315,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th15-farm-2",
+    image: "/layouts/th15-farm-2.jpg",
     townHall: 15,
     category: "farming",
     name: "打资源·防三星 #38",
@@ -299,6 +328,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 15 本 · 冲杯（ClashCodes）──
   {
     id: "th15-trophy-1",
+    image: "/layouts/th15-trophy-1.jpg",
     townHall: 15,
     category: "trophy",
     name: "传奇防三星阵",
@@ -311,6 +341,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th15-trophy-2",
+    image: "/layouts/th15-trophy-2.jpg",
     townHall: 15,
     category: "trophy",
     name: "排位双毒塔阵",
@@ -324,6 +355,7 @@ export const LAYOUTS: BaseLayout[] = [
   // ── 15 本 · 混合（ClashCodes）──
   {
     id: "th15-hybrid-1",
+    image: "/layouts/th15-hybrid-1.jpg",
     townHall: 15,
     category: "hybrid",
     name: "地面+空中·混合阵",
@@ -336,6 +368,7 @@ export const LAYOUTS: BaseLayout[] = [
   },
   {
     id: "th15-hybrid-2",
+    image: "/layouts/th15-hybrid-2.jpg",
     townHall: 15,
     category: "hybrid",
     name: "混合·战争打资源阵",

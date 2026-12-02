@@ -36,6 +36,12 @@ import java.util.concurrent.TimeUnit;
  *   系统自己每秒刷新，不需要我们轮询
  * - 刷新：首次添加小组件时排一个 WorkManager 周期任务（30 分钟），
  *   读文件重渲染；点小组件打开 App
+ * 排障要点（2026-12-02，iQOO Neo 9 Pro 实测白卡 + 转圈）：
+ * - 装完 App 一次都没打开过时，安卓不会给它发任何广播（stopped 状态），
+ *   onUpdate 根本不跑，桌面宿主就一直停在加载占位图上——这是代码修不了的，
+ *   必须先打开 App 一次（再粘贴 JSON、删掉小组件重加）。
+ * - updateWidget 全程包 try/catch：任何一步抛错都兜底推一张最简单的卡片，
+ *   绝不能让宿主停在空白加载态。
  */
 public class WidgetProvider extends AppWidgetProvider {
 
@@ -64,19 +70,30 @@ public class WidgetProvider extends AppWidgetProvider {
     @Override
     public void onDisabled(Context context) {
         // 最后一个小组件被移除时，取消周期刷新
-        WorkManager.getInstance(context).cancelUniqueWork(REFRESH_WORK_NAME);
+        try {
+            WorkManager.getInstance(context).cancelUniqueWork(REFRESH_WORK_NAME);
+        } catch (Exception ignored) {
+            // WorkManager 未初始化：本来就没有任务可取消
+        }
     }
 
     /** 排上（或保持）30 分钟一次的周期刷新任务 */
     static void scheduleRefresh(Context context) {
-        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
-                WidgetRefreshWorker.class,
-                REFRESH_INTERVAL_MINUTES, TimeUnit.MINUTES)
-                .build();
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                REFRESH_WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request);
+        try {
+            PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
+                    WidgetRefreshWorker.class,
+                    REFRESH_INTERVAL_MINUTES, TimeUnit.MINUTES)
+                    .build();
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                    REFRESH_WORK_NAME,
+                    ExistingPeriodicWorkPolicy.KEEP,
+                    request);
+        } catch (Exception ignored) {
+            // WorkManager.getInstance() 在未初始化时会抛 IllegalStateException。
+            // 本项目没关默认的 androidx.startup 自动初始化，正常不会走到这里；
+            // 个别 ROM/进程状态下仍可能初始化失败。周期刷新排不上只影响
+            // 后续自动刷新，不影响本次小组件渲染，下次打开 App 时再试。
+        }
     }
 
     /** 刷新桌面上全部小组件（供 WidgetRefreshWorker 调用） */
@@ -89,8 +106,50 @@ public class WidgetProvider extends AppWidgetProvider {
         }
     }
 
-    /** 读一份小组件数据，渲染一个小组件实例 */
+    /**
+     * 渲染一个小组件实例。
+     * 关键：任何一步抛错都不能让宿主停在加载占位图上——国产 ROM 上一旦
+     * updateAppWidget 没调到，桌面就一直是白卡 + 转圈。所以这里兜底
+     * 推一张最简单的卡片（标题 + 一行提示，点开 App）。
+     */
     private static void updateWidget(Context context, AppWidgetManager manager, int appWidgetId) {
+        try {
+            manager.updateAppWidget(appWidgetId, buildWidgetViews(context));
+        } catch (Exception e) {
+            try {
+                manager.updateAppWidget(appWidgetId, buildFallbackViews(context));
+            } catch (Exception ignored) {
+                // 连兜底都推不出去：宿主侧已不可达，无能为力
+            }
+        }
+    }
+
+    /** 兜底卡片：只用 widget_buluo 布局，标题 + 一行提示，点开 App */
+    private static RemoteViews buildFallbackViews(Context context) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
+        try {
+            Intent openApp = new Intent(context, MainActivity.class);
+            PendingIntent pendingOpen = PendingIntent.getActivity(
+                    context, 0, openApp,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_root, pendingOpen);
+        } catch (Exception ignored) {
+            // 点按打不开也不影响卡片本身显示
+        }
+        views.setViewVisibility(R.id.widget_data, View.VISIBLE);
+        views.setViewVisibility(R.id.widget_empty, View.GONE);
+        views.setTextViewText(R.id.widget_title, "部落小助手");
+        views.setTextViewText(R.id.widget_workers, "打开 App 查看升级进度");
+        views.setViewVisibility(R.id.widget_up1_row, View.GONE);
+        views.setViewVisibility(R.id.widget_up2_row, View.GONE);
+        views.setViewVisibility(R.id.widget_up3_row, View.GONE);
+        views.setViewVisibility(R.id.widget_no_upgrades, View.GONE);
+        views.setViewVisibility(R.id.widget_updated, View.GONE);
+        return views;
+    }
+
+    /** 正常渲染：读数据拼一份 RemoteViews（只负责拼，不负责推送） */
+    private static RemoteViews buildWidgetViews(Context context) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_buluo);
 
         // 点小组件任意位置打开 App
@@ -143,7 +202,7 @@ public class WidgetProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_updated, "更新于 " + updated);
         }
 
-        manager.updateAppWidget(appWidgetId, views);
+        return views;
     }
 
     /**
@@ -155,7 +214,12 @@ public class WidgetProvider extends AppWidgetProvider {
     private static void setCountdown(RemoteViews views, int chronometerId, long finishesAt) {
         long remainingMs = finishesAt - System.currentTimeMillis();
         if (remainingMs <= 0) {
-            views.setChronometer(chronometerId, 0, null, false);
+            // 已完成：停掉倒计时，显示文字。format 不能传 null：
+            // 个别 ROM 的 RemoteViews/Chronometer 实现对 null 更严格，
+            // 用 "%s" 占位，反正下一行就把文字改成“已完成”。
+            // 顺手把 countdown 也关掉，避免宿主复用旧视图时还留在倒计时模式。
+            views.setChronometer(chronometerId, 0, "%s", false);
+            views.setChronometerCountDown(chronometerId, false);
             views.setTextViewText(chronometerId, "已完成");
             return;
         }
@@ -167,35 +231,39 @@ public class WidgetProvider extends AppWidgetProvider {
 
     /** 从 files 目录读 widget-data.json，读不到/解析失败返回 null */
     private static WidgetData readWidgetData(Context context) {
-        File file = new File(context.getFilesDir(), FILE_NAME);
-        if (!file.exists()) return null;
-        try (FileInputStream in = new FileInputStream(file);
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) != -1) {
-                out.write(buf, 0, n);
-            }
-            JSONObject json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
-            WidgetData data = new WidgetData();
-            data.playerTag = json.optString("playerTag", "");
-            data.playerName = json.optString("playerName", "");
-            data.townHall = json.optInt("townHall", 0);
-            data.updatedAt = json.optLong("updatedAt", 0);
-            data.workersBusy = json.optInt("workersBusy", 0);
-            data.workersTotal = json.optInt("workersTotal", 0);
-            JSONArray arr = json.optJSONArray("nextUpgrades");
-            if (arr != null) {
-                for (int i = 0; i < arr.length(); i++) {
-                    JSONObject item = arr.optJSONObject(i);
-                    if (item == null) continue;
-                    WidgetUpgrade u = new WidgetUpgrade();
-                    u.name = item.optString("name", "");
-                    u.finishesAt = item.optLong("finishesAt", 0);
-                    data.nextUpgrades.add(u);
+        try {
+            // getFilesDir() 在极端情况下可能返回 null（目录建不出来），
+            // new File(null, ...) 会抛 NPE，所以这行也要包在 try 里
+            File file = new File(context.getFilesDir(), FILE_NAME);
+            if (!file.exists()) return null;
+            try (FileInputStream in = new FileInputStream(file);
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    out.write(buf, 0, n);
                 }
+                JSONObject json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                WidgetData data = new WidgetData();
+                data.playerTag = json.optString("playerTag", "");
+                data.playerName = json.optString("playerName", "");
+                data.townHall = json.optInt("townHall", 0);
+                data.updatedAt = json.optLong("updatedAt", 0);
+                data.workersBusy = json.optInt("workersBusy", 0);
+                data.workersTotal = json.optInt("workersTotal", 0);
+                JSONArray arr = json.optJSONArray("nextUpgrades");
+                if (arr != null) {
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject item = arr.optJSONObject(i);
+                        if (item == null) continue;
+                        WidgetUpgrade u = new WidgetUpgrade();
+                        u.name = item.optString("name", "");
+                        u.finishesAt = item.optLong("finishesAt", 0);
+                        data.nextUpgrades.add(u);
+                    }
+                }
+                return data;
             }
-            return data;
         } catch (Exception e) {
             // 文件损坏/格式不对：当无数据处理，显示引导
             return null;
