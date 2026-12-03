@@ -23,8 +23,13 @@
  *  （act=zhenxing_fz，data={"sid":…}），返回 ok,THxx:… 即码本身。
  *   每条一个全新 session（该站匿名每个 session 只给一次复制）。
  * - 163 / 233乐园：来源页 HTML 原文逐字核对（长链接 id 参数解码）。
- * - Bilibili：视频简介多轮搜索原文比对一致；B 站直抓返回 412，
- *   待盒子真浏览器复核。
+ * - Bilibili：视频简介多轮搜索原文比对一致；2026-12-03 盒子真 Chrome
+ *   逐条复核完毕——视频页 __INITIAL_STATE__.videoData.desc 原文含码
+ *   （国服长链接 id 参数 URL 编码形式，平台 tencent）：BV1ian46ZEoL
+ *   （15 本战争②）、BV1DQ4y1t77w（15 本打资源①）、BV1EF411d7Xg
+ *   （15 本冲杯①②）、BV1u54BzrEyw（17 本冲杯①②）共 6 条全部核实。
+ *   注：B 站 desc 是异步拉取的，时有时无（风控 412），复核时需多等
+ *   / 多刷几次；curl 直抓和 r.jina.ai 均被 412 挡住。
  *
  * 配图（2026-12-03）：13 条有图，来自黑羽COC 详情页原图，下载到本地
  * frontend/public/layouts/ 自托管（720px q75，不 hotlink）。其余 11 条
