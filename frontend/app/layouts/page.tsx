@@ -248,6 +248,12 @@ export default function LayoutsPage() {
                         {l.source}
                       </a>
                     </p>
+                    {l.shareCode && (
+                      <p className="text-[11px] mt-2 font-mono break-all bg-black/5 rounded px-2 py-1.5 text-sub">
+                        <span className="text-muted">分享码：</span>
+                        {l.shareCode}
+                      </p>
+                    )}
                     <div className="mt-3 flex gap-2">
                       {l.image && (
                         <button
@@ -342,6 +348,12 @@ export default function LayoutsPage() {
                   {preview.source}
                 </a>
               </p>
+              {preview.shareCode && (
+                <p className="text-[11px] mt-2 font-mono break-all bg-black/5 rounded px-2 py-1.5 text-sub">
+                  <span className="text-muted">分享码：</span>
+                  {preview.shareCode}
+                </p>
+              )}
               <div className="mt-3">
                 {preview.shareCode ? (
                   <button
