@@ -1,28 +1,45 @@
 /**
- * 阵型库精选集
- * ============
+ * 阵型库精选集（国服分享码版）
+ * ============================
  * 24 条：大本 15 / 16 / 17 × 战争 / 打资源 / 冲杯 / 混合，各 2 条。
  *
- * 链接铁律（2026-12-02 核实）：
- * - 每条的 gameUrl 都是在来源站的“复制 / Base Link”按钮上亲手点开、
- *   跟到 link.clashofclans.com 着陆页确认过的真实游戏内链接，绝无编造。
- *   链接是作者分享的，作者在游戏里删阵后会失效——页面上已如实说明。
- * - sourceUrl 是来源站的阵型页（列表页或详情页），用户可在源站查看原图、
- *   重新复制。不要 hotlink 别站的图片，本文件不含任何外站图片地址。
- * - 若某条将来拿不到游戏内链接，只能填 sourceUrl、不填 gameUrl，
- *   页面会显示“去源站查看 / 复制”，绝不冒充一键进游戏。
+ * 国服分享码铁律（2026-12-03 核实）：
+ * - 每条的 shareCode 都是从来源页原文抄录的国服分享码，绝无编造。
+ *   两种来源形式：①来源页原文直接印出的短码（A 档）；②来源页国服
+ *   长链接（link.clashofclans.com/cn?action=OpenLayout&id=…）的 id
+ *   参数仅做 URL 解码（%3A→:，其余逐字照抄）得到的码（B 档）。
+ *   国际服链接（/en）与国服码 payload 完全不同，绝不能改写。
+ * - 国服和国际服阵型链接不互通：国服玩家粘国际服链接会报
+ *   “未搜索到阵型”。本站只收国服码；gameUrl 只填核实过的国服
+ *   长链接（cn + platform=tencent），没有就不填。
+ * - 分享码是作者在国服分享的，作者在游戏里删阵后会失效——页面上
+ *   已如实说明。sourceUrl 是来源页，用户可在源站查看原图、重新复制。
+ * - 分类口径：战争一律 WB 码；打资源一律 HV 码（家乡护资源）；
+ *   冲杯 HV/WB 以来源为准；混合只收来源明确写 全能/万能/两用
+ *   或“家乡+部落战双用”的家乡阵。分类是按来源站原文归的。
  *
- * 配图（2026-12-02）：每条的 image 是从来源站页面上亲手核对过的阵型图
- * （ClashCodes 列表页按 Base 序号逐条跟游戏链接核对 gameUrl id；
- * clashofclans-layouts.com 详情页是原图），下载到本地
- * frontend/public/layouts/ 自托管，不 hotlink。5 条 17 本（war-1/2、
- * trophy-1/2、hybrid-1）无图：其来源页 10-best-th17-base-links
- * 抓取超时无法重试，留空等以后补。
+ * 验证方式（2026-12-03）：
+ * - 黑羽COC（coc.6oh.cn）：站内复制接口实取——POST /kj/ajax.aspx
+ *  （act=zhenxing_fz，data={"sid":…}），返回 ok,THxx:… 即码本身。
+ *   每条一个全新 session（该站匿名每个 session 只给一次复制）。
+ * - 163 / 233乐园：来源页 HTML 原文逐字核对（长链接 id 参数解码）。
+ * - Bilibili：视频简介多轮搜索原文比对一致；2026-12-03 盒子真 Chrome
+ *   逐条复核完毕——视频页 __INITIAL_STATE__.videoData.desc 原文含码
+ *   （国服长链接 id 参数 URL 编码形式，平台 tencent）：BV1ian46ZEoL
+ *   （15 本战争②）、BV1DQ4y1t77w（15 本打资源①）、BV1EF411d7Xg
+ *   （15 本冲杯①②）、BV1u54BzrEyw（17 本冲杯①②）共 6 条全部核实。
+ *   注：B 站 desc 是异步拉取的，时有时无（风控 412），复核时需多等
+ *   / 多刷几次；curl 直抓和 r.jina.ai 均被 412 挡住。
  *
- * 来源站（核实于 2026-12-02）：
- * - ClashCodes（clashcodes.com）：列表页，每条都有“Base Link | Copy Layout”
- * - Clash of Clans Layouts（clashofclans-layouts.com）：详情页有
- *   “Base Link | Copy this Plan”，跟链接确认过着陆页
+ * 配图（2026-12-03）：13 条有图，来自黑羽COC 详情页原图，下载到本地
+ * frontend/public/layouts/ 自托管（720px q75，不 hotlink）。其余 11 条
+ * 来源页未提供可用图片直链，留空，卡片保持文字样式。
+ *
+ * 来源站（核实于 2026-12-03）：
+ * - 黑羽COC（coc.6oh.cn）：国服阵型站，条目自带“国服”标注和复制按钮
+ * - 网易号「部落冲突打法锦集」（163.com）：国服阵型文章，国服/国际服链接对照列
+ * - 233乐园（new.233leyuan.com）：转载 XO 等创作者的国服阵型文案
+ * - Bilibili 国服创作者（coc星辉、巨人化的利威尔等）：视频简介里的国服码
  */
 
 export type LayoutCategory = "war" | "farming" | "trophy" | "hybrid";
@@ -40,9 +57,11 @@ export interface BaseLayout {
   source: string;
   /** 来源站的阵型页（列表页或详情页） */
   sourceUrl: string;
-  /** 游戏内复制链接（核实过的才有；没有就只显示来源页入口） */
+  /** 国服分享码（短码，THxx:HV/WB:…，粘进游戏“导入阵型”搜索框即用） */
+  shareCode?: string;
+  /** 国服长链接（核实过的才有；没有就只用分享码） */
   gameUrl?: string;
-  /** 本地阵型预览图（frontend/public/layouts/<id>.jpg，2026-12-02 从来源站下载；
+  /** 本地阵型预览图（frontend/public/layouts/<id>.jpg，2026-12-03 从来源站下载；
       没有的条目不填，卡片保持文字样式） */
   image?: string;
 }
@@ -62,321 +81,277 @@ export function categoryMeta(category: LayoutCategory) {
 }
 
 export const LAYOUTS: BaseLayout[] = [
-  // ── 17 本 · 战争（ClashCodes：10 Best TH17 Base Layouts）──
+  // ── 17 本 · 战争（网易号「部落冲突打法锦集」：全新17本高防御阵型）──
   {
     id: "th17-war-1",
     townHall: 17,
     category: "war",
-    name: "蛋糕炮台·全能防御",
-    desc: "蛋糕炮台溅射加爆炸，克制成群推进的投掷手，部落战 / CWL 主力阵",
-    source: "ClashCodes",
-    sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
-    image: "/layouts/th17-war-1.jpg",
+    name: "高防御阵型一",
+    desc: "矩形框架，双弹跳加农炮锁陆军，援军3冰人+10弓箭",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://www.163.com/dy/article/K8SFHF4C055250KV.html",
+    shareCode: "TH17:WB:AAAAAIwAAAAAgff2XfUsWAN10iQGhGPtd",
     gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vkMQBoHW_0buKGwMYYKD",
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH17%3AWB%3AAAAAIwAAAAAgff2XfUsWAN10iQGhGPtd&platform=tencent",
   },
   {
     id: "th17-war-2",
     townHall: 17,
     category: "war",
-    name: "陨石魔像·部落战阵",
-    desc: "多隔间拖住陨石魔像，层层消耗，不让它直捣大本",
-    source: "ClashCodes",
-    sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
-    image: "/layouts/th17-war-2.jpg",
+    name: "高防御阵型二",
+    desc: "左右对称，大本偏置，双多头地狱塔，援军2冰人+1锅炉",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://www.163.com/dy/article/K8SFHF4C055250KV.html",
+    shareCode: "TH17:WB:AAAAAIwAAAAAgff3d1fOAEoAdVshgekN8",
     gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vks5oBboTa7hozS4wLd6",
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH17%3AWB%3AAAAAIwAAAAAgff3d1fOAEoAdVshgekN8&platform=tencent",
   },
-  // ── 17 本 · 打资源（ClashCodes：Top 10 TH17 Farming Bases）──
+  // ── 17 本 · 打资源（黑羽COC）──
   {
     id: "th17-farm-1",
     image: "/layouts/th17-farm-1.jpg",
     townHall: 17,
     category: "farming",
-    name: "混合打资源·黑油保护",
-    desc: "黑油贴大本重点保护，金水和黑油都难偷，逼对手只拿 2 星",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th17-farming-base-links-anti-2-star",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AHV%3AAAAAGAAAAAKzNL611u_pnCOi-fJ7TiN_",
+    name: "日常护资源阵",
+    desc: "日常护资源，资源守得住",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen11207.html",
+    shareCode: "TH17:HV:AAAAAMwAAAAAdG3DVpYtu50XC5i3xyva2",
   },
   {
     id: "th17-farm-2",
     image: "/layouts/th17-farm-2.jpg",
     townHall: 17,
     category: "farming",
-    name: "双狂暴·资源保护阵",
-    desc: "主防偷资源哥布林，仓库分格，路难走就没人愿意打",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th17-farming-base-links-anti-2-star",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AHV%3AAAAAGAAAAAKzNUtEjIPniMWIulWkJiK0",
+    name: "种树·护资源阵",
+    desc: "种树阵，防脚本，护资源",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen11072.html",
+    shareCode: "TH17:HV:AAAAXQAAAAAcCoxsxMgd2iHKwlw0eyqT",
   },
-  // ── 17 本 · 冲杯（ClashCodes：10 Best TH17 Base Layouts）──
+  // ── 17 本 · 冲杯（Bilibili·coc星辉：10月15号最新17本传奇冲杯系列）──
   {
     id: "th17-trophy-1",
     townHall: 17,
     category: "trophy",
-    name: "传奇防三星阵",
-    desc: "中央蛋糕炮台加地狱塔，传奇联赛里守住不被三星",
-    source: "ClashCodes",
-    sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
-    image: "/layouts/th17-trophy-1.jpg",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vtpsXIP57PiU0cx8oUHy",
+    name: "传奇冲杯阵·国服1",
+    desc: "10月15号最新17本传奇冲杯系列阵型，国服1",
+    source: "Bilibili·coc星辉",
+    sourceUrl: "https://www.bilibili.com/video/BV1u54BzrEyw/",
+    shareCode: "TH17:WB:AAAAAPAAAAAAgY1Vv9r_ZhIKurE3QIt_v",
   },
   {
     id: "th17-trophy-2",
     townHall: 17,
     category: "trophy",
-    name: "防女皇冠军·传奇阵",
-    desc: "防御分开站，女皇冠军一次清不掉几个关键防御",
-    source: "ClashCodes",
-    sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
-    image: "/layouts/th17-trophy-2.jpg",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vt_oI-njsVFJxgs06ca_",
+    name: "传奇冲杯阵·国服2",
+    desc: "同系列，国服2",
+    source: "Bilibili·coc星辉",
+    sourceUrl: "https://www.bilibili.com/video/BV1u54BzrEyw/",
+    shareCode: "TH17:WB:AAAAAPAAAAAAgMKOvUVvQaPV_8eFur-WJ",
   },
-  // ── 17 本 · 混合（ClashCodes）──
+  // ── 17 本 · 混合（黑羽COC：两用/双用阵）──
   {
     id: "th17-hybrid-1",
+    image: "/layouts/th17-hybrid-1.jpg",
     townHall: 17,
     category: "hybrid",
-    name: "大本死区·混合阵",
-    desc: "大本周大片死区，部队打不到大本，只能绕路吃伤害",
-    source: "ClashCodes",
-    sourceUrl: "https://clashcodes.com/10-best-th17-base-links",
-    image: "/layouts/th17-hybrid-1.jpg",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AWB%3AAAAAGAAAAAK-vtznQYLXwz_2YDAXmwA-",
+    name: "部落战家乡两用阵",
+    desc: "部落战和家乡两用，一个阵两边都能打",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen12596.html",
+    shareCode: "TH17:HV:AAAADAAAAAAhmojAIGXcDjjHichnAdJt",
   },
   {
     id: "th17-hybrid-2",
     image: "/layouts/th17-hybrid-2.jpg",
     townHall: 17,
     category: "hybrid",
-    name: "地面+空中·混合阵",
-    desc: "复杂走位同时防地面和空中，资源和杯一起守",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th17-farming-base-links-anti-2-star",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AHV%3AAAAAGAAAAAKzNR-3ymEB1LW1v8JbpB-C",
+    name: "自用好阵·难三",
+    desc: "家乡和部落战效果都不错，难被三星",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen16493.html",
+    shareCode: "TH17:HV:AAAANQAAAAAk953KybbJmJBAvKXsOL-b",
   },
 
-  // ── 16 本 · 战争（ClashCodes：10 Latest TH16 Bases | War & Ranked）──
+  // ── 16 本 · 战争（黑羽COC）──
   {
     id: "th16-war-1",
     image: "/layouts/th16-war-1.jpg",
     townHall: 16,
     category: "war",
-    name: "双毒塔·大本死区阵",
-    desc: "大本死区拉长进攻路线，毒塔削弱进来的英雄",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th16-base-layouts-war-cwl-ranked-battle",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AWB%3AAAAAGAAAAALA1ThjrgWNJYQ3QtwGCE2J",
+    name: "部落战联赛防三阵",
+    desc: "法术塔毒药狂暴，部落战联赛防三",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen21896.html",
+    shareCode: "TH16:WB:AAAASAAAAAAoN7szVP2GLpgYCPvk080Z",
   },
   {
     id: "th16-war-2",
     image: "/layouts/th16-war-2.jpg",
     townHall: 16,
     category: "war",
-    name: "巨石碑·防二星部落战阵",
-    desc: "巨石碑护大本，隐形塔藏大本，援军配超级亡灵",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th16-base-layouts-war-cwl-ranked-battle",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AWB%3AAAAAGAAAAALA1Tu2BJOjPm3gNrCfQ1E4",
+    name: "2026年5月新联赛阵",
+    desc: "2026年5月新联赛阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen20718.html",
+    shareCode: "TH16:WB:AAAAGAAAAAAmtpei_T7PpE_afFFNJsAn",
   },
-  // ── 16 本 · 打资源（ClashCodes：TH16 Farming Bases）──
+  // ── 16 本 · 打资源（黑羽COC）──
   {
     id: "th16-farm-1",
     image: "/layouts/th16-farm-1.jpg",
     townHall: 16,
     category: "farming",
-    name: "打资源·全能防护阵",
-    desc: "部队绕外围走，仓库难碰，少丢金水黑油",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-best-th16-farming-bases-for-maximum-loots-in-clash-of-clans",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AHV%3AAAAAGAAAAAKyqXnE-i8RfvP5YIuUwuuJ",
+    name: "家乡护资源阵",
+    desc: "家乡护资源阵型，资源守得住",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen21894.html",
+    shareCode: "TH16:HV:AAAASAAAAAAoN7j8t1rTXuBEuqZnjy65",
   },
   {
     id: "th16-farm-2",
     image: "/layouts/th16-farm-2.jpg",
     townHall: 16,
     category: "farming",
-    name: "黑油防御·打资源阵",
-    desc: "黑油放核心重防，偷资源不划算",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-best-th16-farming-bases-for-maximum-loots-in-clash-of-clans",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AHV%3AAAAAGAAAAAKykj9xtBkglx8Z5PlqREbL",
+    name: "新年护资源·防三星",
+    desc: "护资源，防三星",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen16357.html",
+    shareCode: "TH16:HV:AAAAKQAAAAAkFKBfX3L75iCnk0VnzeHg",
   },
-  // ── 16 本 · 冲杯（ClashCodes：10 Latest TH16 Bases | War & Ranked）──
+  // ── 16 本 · 冲杯──
   {
     id: "th16-trophy-1",
-    image: "/layouts/th16-trophy-1.jpg",
     townHall: 16,
     category: "trophy",
-    name: "传奇熔电龙阵",
-    desc: "不规则墙减电龙链伤，英雄猎手点杀进来的英雄",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th16-base-layouts-war-cwl-ranked-battle",
+    name: "6000杯冲杯神阵",
+    desc: "16本最强防三阵型，6000杯冲杯神阵，专克根蔓骑士",
+    source: "233乐园",
+    sourceUrl: "https://new.233leyuan.com/post-detail/2060264041749069824",
+    shareCode: "TH16:WB:AAAAAFQAAAAARIoo3201T8PgLPMssYD6T",
     gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AWB%3AAAAAGAAAAALA1s46pIxcM3gQuWTo1V3D",
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH16%3AWB%3AAAAAFQAAAAARIoo3201T8PgLPMssYD6T&platform=tencent",
   },
   {
     id: "th16-trophy-2",
-    image: "/layouts/th16-trophy-2.jpg",
     townHall: 16,
     category: "trophy",
-    name: "联赛·奖杯保护阵",
-    desc: "大本死区加隐形塔，联赛里逼对手低摧毁",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-10-th16-base-layouts-war-cwl-ranked-battle",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AWB%3AAAAAGAAAAALA1TrTWFTRBYXShcW9Z4d3",
+    name: "冲杯阵型特辑 Top14",
+    desc: "十六本近期冲杯阵型特辑 TOP20 之 Top14",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://m.163.com/dy/article/JD470JB2055250KV.html",
+    shareCode: "TH16:WB:AAAAADAAAAAAXa6Rcm7mylUI0F82JXZph",
   },
-  // ── 16 本 · 混合（Clash of Clans Layouts 详情页，站内标注 Hybrid）──
+  // ── 16 本 · 混合（黑羽COC：万能/全能阵）──
   {
     id: "th16-hybrid-1",
     image: "/layouts/th16-hybrid-1.jpg",
     townHall: 16,
     category: "hybrid",
-    name: "奖杯防御·混合阵 #72",
-    desc: "来源站标注 Hybrid，奖杯和资源兼顾的 16 本混合阵",
-    source: "Clash of Clans Layouts",
-    sourceUrl: "https://clashofclans-layouts.com/plans/th_16/defence_72.html",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AWB%3AAAAAEAAAAALOZmQYEFdO0-jjS05D0wvN",
+    name: "万能阵型",
+    desc: "16本万能阵型，什么流派都能防一点",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen7112.html",
+    shareCode: "TH16:HV:AAAACAAAAAAQvFhbdXK13UUuh0PBFvTM",
   },
   {
     id: "th16-hybrid-2",
     image: "/layouts/th16-hybrid-2.jpg",
     townHall: 16,
     category: "hybrid",
-    name: "满级混合阵 #74",
-    desc: "满级 16 本混合阵，奖杯资源一把抓",
-    source: "Clash of Clans Layouts",
-    sourceUrl: "https://clashofclans-layouts.com/plans/th_16/defence_74.html",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH16%3AHV%3AAAAAEAAAAALR4qUObhc36tyacF3WQErY",
+    name: "最全能阵",
+    desc: "国服16本最全能阵，可应对各种流派",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen6907.html",
+    shareCode: "TH16:WB:AAAAMAAAAAAPfTrdwW-zhH0l3bADdNie",
   },
 
-  // ── 15 本 · 战争（ClashCodes：TH15 Legend Base Links）──
+  // ── 15 本 · 战争──
   {
     id: "th15-war-1",
-    image: "/layouts/th15-war-1.jpg",
     townHall: 15,
     category: "war",
-    name: "双狂暴·部落战阵",
-    desc: "狂暴塔加成巨石碑和英雄，防三星",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-legend-th15baselinks-for-unbeatable-clanwar-defense",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AWB%3AAAAAKQAAAAKmAiaLpqjh1HHR89AQHrPZ",
+    name: "Amoo 部落战阵",
+    desc: "部落战阵，援军2冰人+1锅炉，适配背包火球超巫流",
+    source: "233乐园",
+    sourceUrl: "https://new.233leyuan.com/post-detail/2075562115399430144",
+    shareCode: "TH15:WB:AAAATAAAAAAqXlVVZF6hkqf_10ohOfHx",
   },
   {
     id: "th15-war-2",
-    image: "/layouts/th15-war-2.jpg",
     townHall: 15,
     category: "war",
-    name: "防树根骑手·联赛阵",
-    desc: "英雄站位加狂暴塔覆盖克制树根骑手，联赛和传奇都能用",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-legend-th15baselinks-for-unbeatable-clanwar-defense",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AWB%3AAAAAKQAAAAKmAjLdhWhe8sSAqC6W7ZsJ",
+    name: "带精工·部落战阵",
+    desc: "国服15本最新版带精工阵，部落战用",
+    source: "Bilibili·巨人化的利威尔",
+    sourceUrl: "https://www.bilibili.com/video/BV1ian46ZEoL/",
+    shareCode: "TH15:WB:AAAAEwAAAAArNmYyPxaCIFbZE6JwGcge",
   },
-  // ── 15 本 · 打资源（Clash of Clans Layouts 详情页）──
+  // ── 15 本 · 打资源──
   {
     id: "th15-farm-1",
-    image: "/layouts/th15-farm-1.jpg",
     townHall: 15,
     category: "farming",
-    name: "打资源·防二星 #40",
-    desc: "仓库分格保护，偷资源要多花法术",
-    source: "Clash of Clans Layouts",
-    sourceUrl: "https://clashofclans-layouts.com/plans/th_15/farm_40.html",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AHV%3AAAAARQAAAAJQaU9nNSe5bxH0c_znQ-s4",
+    name: "护黑油·防超弓阵",
+    desc: "护黑油、护资源，防超级弓箭手",
+    source: "Bilibili·bili_19630211583",
+    sourceUrl: "https://www.bilibili.com/video/BV1DQ4y1t77w/",
+    shareCode: "TH15:HV:AAAAASAAAAAAPTV8ws48DBzHT-qUGOpC-",
   },
   {
     id: "th15-farm-2",
     image: "/layouts/th15-farm-2.jpg",
     townHall: 15,
     category: "farming",
-    name: "打资源·防三星 #38",
-    desc: "防三星全能打资源阵，资源守得住",
-    source: "Clash of Clans Layouts",
-    sourceUrl: "https://clashofclans-layouts.com/plans/th_15/farm_38.html",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AHV%3AAAAARQAAAAJOR-8Js4wWEQz-vc8N2FyC",
+    name: "15本护黑油阵",
+    desc: "15本护黑油，黑油守得住",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen6601.html",
+    shareCode: "TH15:HV:AAAAUgAAAAAP1CZLwkGUVVNeZDY-W7lg",
   },
-  // ── 15 本 · 冲杯（ClashCodes）──
+  // ── 15 本 · 冲杯（Bilibili·coc星辉：国服15本冲杯阵型分享）──
   {
     id: "th15-trophy-1",
-    image: "/layouts/th15-trophy-1.jpg",
     townHall: 15,
     category: "trophy",
-    name: "传奇防三星阵",
-    desc: "传奇联赛验证，防电龙和超级飞艇",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-5-best-coc-th15-base-links-war-hybrid-farming",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AHV%3AAAAAGAAAAAKOHRc1zkd3KZnQs1MjcJPh",
+    name: "15本冲杯阵·阵型一",
+    desc: "国服15本冲杯阵型分享，阵型一",
+    source: "Bilibili·coc星辉",
+    sourceUrl: "https://www.bilibili.com/video/BV1EF411d7Xg/",
+    shareCode: "TH15:HV:AAAAAXQAAAAALSJyIz1i9mLhnstDvE3tD",
   },
   {
     id: "th15-trophy-2",
-    image: "/layouts/th15-trophy-2.jpg",
     townHall: 15,
     category: "trophy",
-    name: "排位双毒塔阵",
-    desc: "双毒塔加特斯拉田，防树根骑手冲杯",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-legend-th15baselinks-for-unbeatable-clanwar-defense",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AWB%3AAAAAKQAAAAKmAiioLfVJNk30lKqRNMZ4",
+    name: "15本冲杯阵·阵型二",
+    desc: "同系列，阵型二",
+    source: "Bilibili·coc星辉",
+    sourceUrl: "https://www.bilibili.com/video/BV1EF411d7Xg/",
+    shareCode: "TH15:HV:AAAAAXQAAAAALSKCQkErcUZcY5wPnTZCr",
   },
-  // ── 15 本 · 混合（ClashCodes）──
+  // ── 15 本 · 混合（黑羽COC：全能阵）──
   {
     id: "th15-hybrid-1",
     image: "/layouts/th15-hybrid-1.jpg",
     townHall: 15,
     category: "hybrid",
-    name: "地面+空中·混合阵",
-    desc: "狂暴女王和王子火力覆盖地面空中，战争和日常通用",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/10-legend-th15baselinks-for-unbeatable-clanwar-defense",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AWB%3AAAAAKQAAAAKmAzSfoY4Obl1JkX8jUFjx",
+    name: "防80流派全能阵",
+    desc: "防80流派的全能阵，战争日常两用",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen5740.html",
+    shareCode: "TH15:WB:AAAALwAAAAAND_V11SrG_NagmvPQM6Ci",
   },
   {
     id: "th15-hybrid-2",
     image: "/layouts/th15-hybrid-2.jpg",
     townHall: 15,
     category: "hybrid",
-    name: "混合·战争打资源阵",
-    desc: "建筑小屋给地狱塔和散射回血，战争打资源两用",
-    source: "ClashCodes",
-    sourceUrl:
-      "https://clashcodes.com/top-5-best-coc-th15-base-links-war-hybrid-farming",
-    gameUrl:
-      "https://link.clashofclans.com/en?action=OpenLayout&id=TH15%3AHV%3AAAAAGAAAAAKOHQ842fQ6K-EKqV069uAn",
+    name: "防雷龙超弓全能阵",
+    desc: "防雷龙、防超弓的全能型阵，战争日常两用",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen5571.html",
+    shareCode: "TH15:WB:AAAACAAAAAANYRxIOIXkrKyrlrDd_ZKe",
   },
 ];
