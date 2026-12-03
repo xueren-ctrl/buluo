@@ -1,11 +1,15 @@
 /**
- * 阵型库：大本 15 / 16 / 17 精选阵型
- * ==================================
- * 阵型数据在 shared/layouts-data.ts（来源站核实过的游戏内链接，
- * 或来源站阵型页）。本页不依赖村庄数据也能用；若已上传村庄 JSON，
+ * 阵型库：大本 15 / 16 / 17 精选阵型（国服分享码）
+ * ==============================================
+ * 阵型数据在 shared/layouts-data.ts（国服分享码，来源站核实）。
+ * 本页不依赖村庄数据也能用；若已上传村庄 JSON，
  * 默认按你的大本等级筛选。
- * 诚实标注：有 gameUrl 的显示“复制游戏链接”；没有的只显示
- * “去源站查看 / 复制”，绝不冒充一键进游戏。
+ * 国服说明：阵型是国服“阵型分享码”（短码，THxx:HV/WB:…），
+ * 点“复制分享码”后进游戏 → 导入阵型 → 粘贴分享码 → 搜索。
+ * 国服和国际服阵型链接不互通，国际服链接（/en）国服粘了搜不到，
+ * 所以本站只收国服码。有 shareCode 的显示“复制分享码”；
+ * 只有 gameUrl（国服长链接）的显示“复制游戏链接”；都没有的
+ * 只显示“去源站查看 / 复制”，绝不冒充一键进游戏。
  * 配图：有 image 的卡片顶部显示本地阵型预览图（点图或“预览阵型”
  * 打开全屏浮层看大图）；没图的条目保持纯文字卡片。
  */
@@ -120,10 +124,10 @@ export default function LayoutsPage() {
 
   const myTh = snapshot?.items.find((i) => i.scId === 1000001)?.currentLevel;
 
-  async function copyGameLink(id: string, gameUrl: string) {
+  async function copyText(id: string, text: string) {
     setCopyError(null);
     try {
-      await navigator.clipboard.writeText(gameUrl);
+      await navigator.clipboard.writeText(text);
       setCopiedId(id);
       window.setTimeout(() => {
         setCopiedId((cur) => (cur === id ? null : cur));
@@ -141,9 +145,9 @@ export default function LayoutsPage() {
           {/* ======== 说明 ======== */}
           <section className="coc-card p-4">
             <p className="text-sub text-xs leading-5">
-              精选 24 个阵型，大本 15 / 16 / 17 × 战争 / 打资源 / 冲杯 / 混合。
-              游戏链接是 2026-12-02 在来源站复制按钮上点开核实过的，点复制后打开部落冲突导入。
-              链接是作者分享的，作者删阵后会失效，失效请去源站找替代。
+              精选 {LAYOUTS.length} 个阵型，大本 15 / 16 / 17 × 战争 / 打资源 / 冲杯 / 混合。
+              阵型是国服分享码：点“复制分享码”，进游戏 → 导入阵型 → 粘贴分享码 → 搜索，就能导入。
+              分享码是作者在国服分享的，作者删阵后会失效，失效请去源站找替代。
             </p>
             {myTh ? (
               <p className="text-muted text-[11px] mt-2">
@@ -254,10 +258,17 @@ export default function LayoutsPage() {
                           预览阵型
                         </button>
                       )}
-                      {l.gameUrl ? (
+                      {l.shareCode ? (
                         <button
                           className="coc-btn text-xs flex-1"
-                          onClick={() => copyGameLink(l.id, l.gameUrl!)}
+                          onClick={() => copyText(l.id, l.shareCode!)}
+                        >
+                          {copied ? "已复制，去游戏里粘贴导入" : "复制分享码"}
+                        </button>
+                      ) : l.gameUrl ? (
+                        <button
+                          className="coc-btn text-xs flex-1"
+                          onClick={() => copyText(l.id, l.gameUrl!)}
                         >
                           {copied ? "已复制，去游戏里打开导入" : "复制游戏链接"}
                         </button>
@@ -332,10 +343,19 @@ export default function LayoutsPage() {
                 </a>
               </p>
               <div className="mt-3">
-                {preview.gameUrl ? (
+                {preview.shareCode ? (
                   <button
                     className="coc-btn text-xs w-full"
-                    onClick={() => copyGameLink(preview.id, preview.gameUrl!)}
+                    onClick={() => copyText(preview.id, preview.shareCode!)}
+                  >
+                    {copiedId === preview.id
+                      ? "已复制，去游戏里粘贴导入"
+                      : "复制分享码"}
+                  </button>
+                ) : preview.gameUrl ? (
+                  <button
+                    className="coc-btn text-xs w-full"
+                    onClick={() => copyText(preview.id, preview.gameUrl!)}
                   >
                     {copiedId === preview.id
                       ? "已复制，去游戏里打开导入"
