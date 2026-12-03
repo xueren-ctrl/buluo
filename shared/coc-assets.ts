@@ -76,13 +76,13 @@ const BUILDING_MAP: AssetMap = {
   1000072: { zh: "法术塔", en: "Spell Tower", type: "buildings", color: "indigo", icon: "🔮" },
   1000077: { zh: "擎天巨柱", en: "Monolith", type: "buildings", color: "red", icon: "🗿" },
   1000093: { zh: "帮手小屋", en: "Helper Hut", type: "buildings", color: "rose", icon: "🔧" },
-  // TH19 新增防御（游戏数据包 SC ID；中文名尚未核实，暂用英文）
-  1000084: { zh: "Multi-Archer Tower", en: "Multi-Archer Tower", type: "buildings", color: "red", icon: "🏹" },
-  1000079: { zh: "Multi-Gear Tower", en: "Multi-Gear Tower", type: "buildings", color: "red", icon: "⚙️" },
-  1000085: { zh: "Ricochet Cannon", en: "Ricochet Cannon", type: "buildings", color: "red", icon: "💥" },
-  1000089: { zh: "Firespitter", en: "Firespitter", type: "buildings", color: "red", icon: "🔥" },
-  1000086: { zh: "Revenge Tower", en: "Revenge Tower", type: "buildings", color: "red", icon: "😡" },
-  1000102: { zh: "Super Wizard Tower", en: "Super Wizard Tower", type: "buildings", color: "red", icon: "🔮" },
+  // TH19 新增防御（游戏数据包 SC ID；中文名 2026-12-03 按国服数据站部落驿站/coclayout + 官方 v18.100.2 更新说明核对）
+  1000084: { zh: "多人箭塔", en: "Multi-Archer Tower", type: "buildings", color: "red", icon: "🏹" },
+  1000079: { zh: "复合机械塔", en: "Multi-Gear Tower", type: "buildings", color: "red", icon: "⚙️" },
+  1000085: { zh: "跳弹加农炮", en: "Ricochet Cannon", type: "buildings", color: "red", icon: "💥" },
+  1000089: { zh: "火焰喷射器", en: "Firespitter", type: "buildings", color: "red", icon: "🔥" },
+  1000086: { zh: "反击之塔", en: "Revenge Tower", type: "buildings", color: "red", icon: "😡" },
+  1000102: { zh: "超级法师塔", en: "Super Wizard Tower", type: "buildings", color: "red", icon: "🔮" },
   // 小队训练营：2026-11-27 用户实导确认（#QG9U2G00U，0 级在建）
   1000106: { zh: "小队训练营", en: "Squad Barracks", type: "buildings", color: "amber", icon: "👥" },
 };
@@ -122,9 +122,9 @@ const HERO_MAP: AssetMap = {
   // TH19 新增英雄：龙公爵（游戏数据包 SC ID）
   28000007: { zh: "龙公爵", en: "Dragon Duke", type: "heroes", color: "yellow", icon: "🐉" },
   // 守卫备用映射：若导出 JSON 把守卫归入 heroes 类别时使用
-  107000000: { zh: "Longshot", en: "Longshot", type: "heroes", color: "yellow", icon: "🎯" },
+  107000000: { zh: "远袭者", en: "Longshot", type: "heroes", color: "yellow", icon: "🎯" },
   107000001: { zh: "粉碎者", en: "Smasher", type: "heroes", color: "yellow", icon: "🔨" },
-  107000008: { zh: "Logger", en: "Logger", type: "heroes", color: "yellow", icon: "🪓" },
+  107000008: { zh: "伐木工", en: "Logger", type: "heroes", color: "yellow", icon: "🪓" },
 };
 
 // 宠物 pets (73000xxx)
@@ -334,9 +334,9 @@ const SIEGE_MAP: AssetMap = {
 // 导出字段未确认：若导出 JSON 用 "guardians" 类别，走 GUARDIAN_MAP；
 // 若归入 "heroes"，HERO_MAP 里另有备用映射
 const GUARDIAN_MAP: AssetMap = {
-  107000000: { zh: "Longshot", en: "Longshot", type: "guardians", color: "yellow", icon: "🎯" },
+  107000000: { zh: "远袭者", en: "Longshot", type: "guardians", color: "yellow", icon: "🎯" },
   107000001: { zh: "粉碎者", en: "Smasher", type: "guardians", color: "yellow", icon: "🔨" },
-  107000008: { zh: "Logger", en: "Logger", type: "guardians", color: "yellow", icon: "🪓" },
+  107000008: { zh: "伐木工", en: "Logger", type: "guardians", color: "yellow", icon: "🪓" },
 };
 
 // ── 复合查找表 ───────────────────────────────
