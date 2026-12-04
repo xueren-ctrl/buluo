@@ -31,7 +31,9 @@
  *   注：B 站 desc 是异步拉取的，时有时无（风控 412），复核时需多等
  *   / 多刷几次；curl 直抓和 r.jina.ai 均被 412 挡住。
  *
- * 配图（2026-12-03）：13 条有图，来自黑羽COC 详情页原图，下载到本地
+ * 2026-12-04 复核：%3A 转录系统性错误——9 条 B 档码解码时把 %3A 末尾的 A 多数进码里，
+ *   各长 1 字符，已按来源原文修正；自查规则：真码全长 40 字符，41 字符的 B 档码即错。
+ * 配图（2026-12-03）:13 条有图，来自黑羽COC 详情页原图，下载到本地
  * frontend/public/layouts/ 自托管（720px q75，不 hotlink）。其余 11 条
  * 来源页未提供可用图片直链，留空，卡片保持文字样式。
  *
@@ -90,7 +92,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "矩形框架，双弹跳加农炮锁陆军，援军3冰人+10弓箭",
     source: "网易号「部落冲突打法锦集」",
     sourceUrl: "https://www.163.com/dy/article/K8SFHF4C055250KV.html",
-    shareCode: "TH17:WB:AAAAAIwAAAAAgff2XfUsWAN10iQGhGPtd",
+    shareCode: "TH17:WB:AAAAIwAAAAAgff2XfUsWAN10iQGhGPtd",
     gameUrl:
       "https://link.clashofclans.com/cn?action=OpenLayout&id=TH17%3AWB%3AAAAAIwAAAAAgff2XfUsWAN10iQGhGPtd&platform=tencent",
   },
@@ -102,7 +104,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "左右对称，大本偏置，双多头地狱塔，援军2冰人+1锅炉",
     source: "网易号「部落冲突打法锦集」",
     sourceUrl: "https://www.163.com/dy/article/K8SFHF4C055250KV.html",
-    shareCode: "TH17:WB:AAAAAIwAAAAAgff3d1fOAEoAdVshgekN8",
+    shareCode: "TH17:WB:AAAAIwAAAAAgff3d1fOAEoAdVshgekN8",
     gameUrl:
       "https://link.clashofclans.com/cn?action=OpenLayout&id=TH17%3AWB%3AAAAAIwAAAAAgff3d1fOAEoAdVshgekN8&platform=tencent",
   },
@@ -138,7 +140,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "10月15号最新17本传奇冲杯系列阵型，国服1",
     source: "Bilibili·coc星辉",
     sourceUrl: "https://www.bilibili.com/video/BV1u54BzrEyw/",
-    shareCode: "TH17:WB:AAAAAPAAAAAAgY1Vv9r_ZhIKurE3QIt_v",
+    shareCode: "TH17:WB:AAAAPAAAAAAgY1Vv9r_ZhIKurE3QIt_v",
   },
   {
     id: "th17-trophy-2",
@@ -148,7 +150,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "同系列，国服2",
     source: "Bilibili·coc星辉",
     sourceUrl: "https://www.bilibili.com/video/BV1u54BzrEyw/",
-    shareCode: "TH17:WB:AAAAAPAAAAAAgMKOvUVvQaPV_8eFur-WJ",
+    shareCode: "TH17:WB:AAAAPAAAAAAgMKOvUVvQaPV_8eFur-WJ",
   },
   // ── 17 本 · 混合（黑羽COC：两用/双用阵）──
   {
@@ -229,7 +231,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "16本最强防三阵型，6000杯冲杯神阵，专克根蔓骑士",
     source: "233乐园",
     sourceUrl: "https://new.233leyuan.com/post-detail/2060264041749069824",
-    shareCode: "TH16:WB:AAAAAFQAAAAARIoo3201T8PgLPMssYD6T",
+    shareCode: "TH16:WB:AAAAFQAAAAARIoo3201T8PgLPMssYD6T",
     gameUrl:
       "https://link.clashofclans.com/cn?action=OpenLayout&id=TH16%3AWB%3AAAAAFQAAAAARIoo3201T8PgLPMssYD6T&platform=tencent",
   },
@@ -241,7 +243,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "十六本近期冲杯阵型特辑 TOP20 之 Top14",
     source: "网易号「部落冲突打法锦集」",
     sourceUrl: "https://m.163.com/dy/article/JD470JB2055250KV.html",
-    shareCode: "TH16:WB:AAAAADAAAAAAXa6Rcm7mylUI0F82JXZph",
+    shareCode: "TH16:WB:AAAADAAAAAAXa6Rcm7mylUI0F82JXZph",
   },
   // ── 16 本 · 混合（黑羽COC：万能/全能阵）──
   {
@@ -297,7 +299,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "护黑油、护资源，防超级弓箭手",
     source: "Bilibili·bili_19630211583",
     sourceUrl: "https://www.bilibili.com/video/BV1DQ4y1t77w/",
-    shareCode: "TH15:HV:AAAAASAAAAAAPTV8ws48DBzHT-qUGOpC-",
+    shareCode: "TH15:HV:AAAASAAAAAAPTV8ws48DBzHT-qUGOpC-",
   },
   {
     id: "th15-farm-2",
@@ -319,7 +321,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "国服15本冲杯阵型分享，阵型一",
     source: "Bilibili·coc星辉",
     sourceUrl: "https://www.bilibili.com/video/BV1EF411d7Xg/",
-    shareCode: "TH15:HV:AAAAAXQAAAAALSJyIz1i9mLhnstDvE3tD",
+    shareCode: "TH15:HV:AAAAXQAAAAALSJyIz1i9mLhnstDvE3tD",
   },
   {
     id: "th15-trophy-2",
@@ -329,7 +331,7 @@ export const LAYOUTS: BaseLayout[] = [
     desc: "同系列，阵型二",
     source: "Bilibili·coc星辉",
     sourceUrl: "https://www.bilibili.com/video/BV1EF411d7Xg/",
-    shareCode: "TH15:HV:AAAAAXQAAAAALSKCQkErcUZcY5wPnTZCr",
+    shareCode: "TH15:HV:AAAAXQAAAAALSKCQkErcUZcY5wPnTZCr",
   },
   // ── 15 本 · 混合（黑羽COC：全能阵）──
   {

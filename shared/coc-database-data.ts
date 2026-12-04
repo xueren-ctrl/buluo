@@ -274,7 +274,7 @@ const RAW_DATA: CocItemDef[] = [
 
   // ============ 守卫 guardians（TH18 新增；导出字段未确认，解析为预留） ============
   // 升级时间：游戏数据包逐级值；粉碎者 6-10 级按 14/15/16/17/18 天递增估算
-  { scId: 107000000, category: "guardians", zh: "远袭者", en: "Longshot", buildCategory: "defense", maxLevel: 5, upgradeTimeSec: [0,604800,777600,950400,1123200], thRequired: [18,18,18,18,18], priority: 8, usesBuilder: true },
+  { scId: 107000000, category: "guardians", zh: "远射手", en: "Longshot", buildCategory: "defense", maxLevel: 5, upgradeTimeSec: [0,604800,777600,950400,1123200], thRequired: [18,18,18,18,18], priority: 8, usesBuilder: true },
   { scId: 107000001, category: "guardians", zh: "粉碎者", en: "Smasher", buildCategory: "defense", maxLevel: 10, upgradeTimeSec: [0,604800,777600,950400,1123200,1209600,1296000,1382400,1468800,1555200], thRequired: [18,18,18,18,18,19,19,19,19,19], priority: 8, usesBuilder: true },
   { scId: 107000008, category: "guardians", zh: "伐木工", en: "Logger", buildCategory: "defense", maxLevel: 5, upgradeTimeSec: [0,604800,777600,950400,1123200], thRequired: [18,18,18,18,18], priority: 8, usesBuilder: true },
 
