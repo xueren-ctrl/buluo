@@ -122,7 +122,7 @@ const HERO_MAP: AssetMap = {
   // TH19 新增英雄：龙公爵（游戏数据包 SC ID）
   28000007: { zh: "龙公爵", en: "Dragon Duke", type: "heroes", color: "yellow", icon: "🐉" },
   // 守卫备用映射：若导出 JSON 把守卫归入 heroes 类别时使用
-  107000000: { zh: "远袭者", en: "Longshot", type: "heroes", color: "yellow", icon: "🎯" },
+  107000000: { zh: "远射手", en: "Longshot", type: "heroes", color: "yellow", icon: "🎯" },
   107000001: { zh: "粉碎者", en: "Smasher", type: "heroes", color: "yellow", icon: "🔨" },
   107000008: { zh: "伐木工", en: "Logger", type: "heroes", color: "yellow", icon: "🪓" },
 };
@@ -334,7 +334,7 @@ const SIEGE_MAP: AssetMap = {
 // 导出字段未确认：若导出 JSON 用 "guardians" 类别，走 GUARDIAN_MAP；
 // 若归入 "heroes"，HERO_MAP 里另有备用映射
 const GUARDIAN_MAP: AssetMap = {
-  107000000: { zh: "远袭者", en: "Longshot", type: "guardians", color: "yellow", icon: "🎯" },
+  107000000: { zh: "远射手", en: "Longshot", type: "guardians", color: "yellow", icon: "🎯" },
   107000001: { zh: "粉碎者", en: "Smasher", type: "guardians", color: "yellow", icon: "🔨" },
   107000008: { zh: "伐木工", en: "Logger", type: "guardians", color: "yellow", icon: "🪓" },
 };
