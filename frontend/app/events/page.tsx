@@ -194,7 +194,9 @@ function FeaturedCard({ ev, now }: { ev: CalendarEvent; now: Date }) {
         </div>
         {/* 大号倒计时 */}
         <div className="flex items-baseline gap-1.5 mt-1">
-          {isLive && <span className="text-[11px] text-white/70">还剩</span>}
+          {isLive && cd.big !== "今天" && (
+            <span className="text-[11px] text-white/70">还剩</span>
+          )}
           <span className="text-6xl font-black leading-none tracking-tight">
             {cd.big}
           </span>
@@ -242,7 +244,9 @@ function LiveCard({ ev, now }: { ev: CalendarEvent; now: Date }) {
           </div>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-[11px] text-muted">还剩</p>
+          {cd.big !== "今天" && (
+            <p className="text-[11px] text-muted">还剩</p>
+          )}
           <p
             className="leading-none font-black"
             style={{ color: st.color, fontSize: 32 }}
