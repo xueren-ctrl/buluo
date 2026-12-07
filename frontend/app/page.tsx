@@ -828,6 +828,14 @@ export default function HomePage() {
             <span>活动</span>
           </Link>
           <Link
+            href="/armies"
+            className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
+            aria-label="配兵推荐"
+          >
+            <span>⚔️</span>
+            <span>配兵</span>
+          </Link>
+          <Link
             href="/settings"
             className="coc-btn-secondary !py-1.5 !px-3 text-xs flex items-center gap-1 whitespace-nowrap shrink-0"
             aria-label="设置"
