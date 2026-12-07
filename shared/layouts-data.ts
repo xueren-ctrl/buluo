@@ -1,7 +1,11 @@
 /**
  * 阵型库精选集（国服分享码版）
  * ============================
- * 24 条：大本 15 / 16 / 17 × 战争 / 打资源 / 冲杯 / 混合，各 2 条。
+ * 36 条：大本 15 / 16 / 17 各 8 条（战争 / 打资源 / 冲杯 / 混合，各 2 条）；
+ * 大本 18 / 19 各 6 条（战争 / 打资源 / 冲杯，各 2 条）。
+ * 混合暂缺：2026-12-07 在黑羽COC、163、233乐园、Bilibili 均未找到
+ * 18/19 本明确标注 全能/万能/两用 或“家乡+部落战双用”的来源，
+ * 未用其他类别或低本/国际服码充数，共 12 条（目标 16 条，缺 4 条混合）。
  *
  * 国服分享码铁律（2026-12-03 核实）：
  * - 每条的 shareCode 都是从来源页原文抄录的国服分享码，绝无编造。
@@ -33,9 +37,19 @@
  *
  * 2026-12-04 复核：%3A 转录系统性错误——9 条 B 档码解码时把 %3A 末尾的 A 多数进码里，
  *   各长 1 字符，已按来源原文修正；自查规则：真码全长 40 字符，41 字符的 B 档码即错。
+ * 2026-12-07 补 18/19 本（12 条）：黑羽 9 条复制接口实取，两次独立取回
+ *   结果一致；163 两篇长链接 id 解码，逐条与原文逐字比对，12 条码全长
+ *   均为 40 字符。注意 163 冲杯 TOP10 原文里 Top 10 断行成“Top 1\n0”，
+ *   按 Top 号取码须以每段的“国服链接”为准（Top 01 码是
+ *   TH18:WB:AAAAAwAAAAAjzZE_k__n3L73nZSzT0h2，jzXGp0… 是 Top 10 的码）。
+ *   黑羽 19 本“部落战”标题条目多返回 HV 码，按“战争一律 WB 码”口径未收
+ *   作战争；黑羽 25093 与 25094 取回同一码（疑似重复上架），只收 25094。
  * 配图（2026-12-03）:13 条有图，来自黑羽COC 详情页原图，下载到本地
  * frontend/public/layouts/ 自托管（720px q75，不 hotlink）。其余 11 条
  * 来源页未提供可用图片直链，留空，卡片保持文字样式。
+ * 配图（2026-12-07）:18/19 本新增 7 条有图（黑羽详情页原图，720px q75）；
+ * 19 本冲杯 2 条（黑羽 25239/25279）详情页无原图、留空；163 来源 3 条
+ * 文章页无可用图片直链、留空。现有图共 20 条。
  *
  * 来源站（核实于 2026-12-03）：
  * - 黑羽COC（coc.6oh.cn）：国服阵型站，条目自带“国服”标注和复制按钮
@@ -49,7 +63,7 @@ export type LayoutCategory = "war" | "farming" | "trophy" | "hybrid";
 export interface BaseLayout {
   /** 唯一 id：th{大本}-{类型}-{序号} */
   id: string;
-  townHall: 15 | 16 | 17;
+  townHall: 15 | 16 | 17 | 18 | 19;
   category: LayoutCategory;
   /** 中文名（按来源站标题翻译/概括，不编阵型） */
   name: string;
@@ -355,5 +369,146 @@ export const LAYOUTS: BaseLayout[] = [
     source: "黑羽COC",
     sourceUrl: "https://coc.6oh.cn/en/zhen5571.html",
     shareCode: "TH15:WB:AAAACAAAAAANYRxIOIXkrKyrlrDd_ZKe",
+  },
+
+  // ── 18 本 · 战争（黑羽COC + 网易号「部落冲突打法锦集」）──
+  {
+    id: "th18-war-1",
+    image: "/layouts/th18-war-1.jpg",
+    townHall: 18,
+    category: "war",
+    name: "防三星部落战阵",
+    desc: "18本防三星部落战阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25256.html",
+    shareCode: "TH18:WB:AAAAJAAAAAAicF0z6VyVj8xtNdnYonUB",
+  },
+  {
+    id: "th18-war-2",
+    townHall: 18,
+    category: "war",
+    name: "比赛防三阵 Top 01",
+    desc: "十八本精品比赛防三阵型特辑 Top 01，防飞龙/雷龙",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://www.163.com/dy/article/KJ0T4D3E055250KV.html",
+    shareCode: "TH18:WB:AAAAIwAAAAAjqlHWq5ItBwy7BeyLTAxK",
+    gameUrl:
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH18%3AWB%3AAAAAIwAAAAAjqlHWq5ItBwy7BeyLTAxK&platform=tencent",
+  },
+  // ── 18 本 · 打资源（黑羽COC）──
+  {
+    id: "th18-farm-1",
+    image: "/layouts/th18-farm-1.jpg",
+    townHall: 18,
+    category: "farming",
+    name: "新版打资源阵",
+    desc: "18本新版打资源阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25166.html",
+    shareCode: "TH18:HV:AAAAFgAAAAArqN8qQfRjGTLTZB9WBooW",
+  },
+  {
+    id: "th18-farm-2",
+    image: "/layouts/th18-farm-2.jpg",
+    townHall: 18,
+    category: "farming",
+    name: "护资源阵",
+    desc: "18本护资源阵",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25094.html",
+    shareCode: "TH18:HV:AAAAFQAAAAAr5838DyRCqpidEOU2ThSu",
+  },
+  // ── 18 本 · 冲杯（网易号「部落冲突打法锦集」：18本顶级冲杯玩家防三阵型 TOP10）──
+  {
+    id: "th18-trophy-1",
+    townHall: 18,
+    category: "trophy",
+    name: "顶级冲杯阵 Top 01",
+    desc: "18本顶级冲杯玩家防三阵型 Top 01",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://www.163.com/dy/article/KJT4HJ6E055250KV.html",
+    shareCode: "TH18:WB:AAAAAwAAAAAjzZE_k__n3L73nZSzT0h2",
+    gameUrl:
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH18%3AWB%3AAAAAAwAAAAAjzZE_k__n3L73nZSzT0h2&platform=tencent",
+  },
+  {
+    id: "th18-trophy-2",
+    townHall: 18,
+    category: "trophy",
+    name: "顶级冲杯阵 Top 02",
+    desc: "18本顶级冲杯玩家防三阵型 Top 02",
+    source: "网易号「部落冲突打法锦集」",
+    sourceUrl: "https://www.163.com/dy/article/KJT4HJ6E055250KV.html",
+    shareCode: "TH18:WB:AAAAAwAAAAAjzYpYBfLnHeJT5UKIpuUF",
+    gameUrl:
+      "https://link.clashofclans.com/cn?action=OpenLayout&id=TH18%3AWB%3AAAAAAwAAAAAjzYpYBfLnHeJT5UKIpuUF&platform=tencent",
+  },
+
+  // ── 19 本 · 战争（黑羽COC）──
+  {
+    id: "th19-war-1",
+    image: "/layouts/th19-war-1.jpg",
+    townHall: 19,
+    category: "war",
+    name: "防三星部落战联赛阵",
+    desc: "19本防三星部落战联赛阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25276.html",
+    shareCode: "TH19:WB:AAAAIgAAAAAsZbS8HaBFAAjWU70adCNZ",
+  },
+  {
+    id: "th19-war-2",
+    image: "/layouts/th19-war-2.jpg",
+    townHall: 19,
+    category: "war",
+    name: "部落战防三阵",
+    desc: "19本部落战阵型，防三星",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25257.html",
+    shareCode: "TH19:WB:AAAALQAAAAArKkQ752HyQOHnHS4JIOQp",
+  },
+  // ── 19 本 · 打资源（黑羽COC）──
+  {
+    id: "th19-farm-1",
+    image: "/layouts/th19-farm-1.jpg",
+    townHall: 19,
+    category: "farming",
+    name: "最牛种树阵",
+    desc: "19本最牛种树阵型，日常护资源",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25269.html",
+    shareCode: "TH19:HV:AAAACgAAAAAthO9-o5oASR9KtV4yQejL",
+  },
+  {
+    id: "th19-farm-2",
+    image: "/layouts/th19-farm-2.jpg",
+    townHall: 19,
+    category: "farming",
+    name: "种树养老升级阵",
+    desc: "19本种树养老升级阵",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25241.html",
+    shareCode: "TH19:HV:AAAANQAAAAArEr90iqFA3q_2P5u4y9zS",
+  },
+  // ── 19 本 · 冲杯（黑羽COC；详情页无原图，image 留空）──
+  {
+    id: "th19-trophy-1",
+    townHall: 19,
+    category: "trophy",
+    name: "19本冲杯阵一",
+    desc: "19本冲杯阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25239.html",
+    shareCode: "TH19:WB:AAAAIgAAAAAsRa94SdS5wN6VDnwCdi5s",
+  },
+  {
+    id: "th19-trophy-2",
+    townHall: 19,
+    category: "trophy",
+    name: "19本冲杯阵二",
+    desc: "19本冲杯阵型",
+    source: "黑羽COC",
+    sourceUrl: "https://coc.6oh.cn/en/zhen25279.html",
+    shareCode: "TH19:HV:AAAARAAAAAAq8Cyd6fLPtFi8cA7Wp1v3",
   },
 ];
