@@ -1,7 +1,9 @@
 /**
- * 阵型库：大本 15 / 16 / 17 精选阵型（国服分享码）
+ * 阵型库：大本 15 / 16 / 17 / 18 / 19 精选阵型（国服分享码）
  * ==============================================
  * 阵型数据在 shared/layouts-data.ts（国服分享码，来源站核实）。
+ * 15/16/17 本各 8 条（战争/打资源/冲杯/混合）；18/19 本各 6 条
+ * （战争/打资源/冲杯，混合暂缺）。
  * 本页不依赖村庄数据也能用；若已上传村庄 JSON，
  * 默认按你的大本等级筛选。
  * 国服说明：阵型是国服“阵型分享码”（短码，THxx:HV/WB:…），
@@ -27,7 +29,7 @@ import {
 } from "@/lib/layouts-data";
 import type { VillageSnapshot } from "@/lib/types";
 
-type ThFilter = "all" | "15" | "16" | "17";
+type ThFilter = "all" | "15" | "16" | "17" | "18" | "19";
 type CatFilter = "all" | LayoutCategory;
 
 const TH_OPTIONS: { value: ThFilter; label: string }[] = [
@@ -35,6 +37,8 @@ const TH_OPTIONS: { value: ThFilter; label: string }[] = [
   { value: "15", label: "15 本" },
   { value: "16", label: "16 本" },
   { value: "17", label: "17 本" },
+  { value: "18", label: "18 本" },
+  { value: "19", label: "19 本" },
 ];
 
 function Chip({
@@ -90,7 +94,7 @@ export default function LayoutsPage() {
   useEffect(() => {
     if (snapshot && !thPrefilled) {
       const thLevel = snapshot.items.find((i) => i.scId === 1000001)?.currentLevel;
-      if (thLevel === 15 || thLevel === 16 || thLevel === 17) {
+      if (thLevel === 15 || thLevel === 16 || thLevel === 17 || thLevel === 18 || thLevel === 19) {
         setTh(String(thLevel) as ThFilter);
       }
       setThPrefilled(true);
@@ -145,7 +149,8 @@ export default function LayoutsPage() {
           {/* ======== 说明 ======== */}
           <section className="coc-card p-4">
             <p className="text-sub text-xs leading-5">
-              精选 {LAYOUTS.length} 个阵型，大本 15 / 16 / 17 × 战争 / 打资源 / 冲杯 / 混合。
+              精选 {LAYOUTS.length} 个阵型：大本 15 / 16 / 17 各 8 个（战争 / 打资源 / 冲杯 / 混合），
+              18 / 19 本各 6 个（战争 / 打资源 / 冲杯，混合暂缺）。
               阵型是国服分享码：点“复制分享码”，进游戏 → 导入阵型 → 粘贴分享码 → 搜索，就能导入。
               分享码是作者在国服分享的，作者删阵后会失效，失效请去源站找替代。
             </p>
