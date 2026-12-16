@@ -61,6 +61,7 @@ import {
   downloadAndInstallApk,
   SITE_APK_URL,
 } from "@/lib/in-app-update";
+import { getFeedbackMailtoUrl } from "@/lib/feedback";
 import {
   detectBatteryOptimization,
   openBatteryOptimizationSettings,
@@ -1013,6 +1014,9 @@ export default function HomePage() {
 
         <footer className="mt-4 text-center text-muted text-xs pb-6 safe-area-bottom">
           <p>纯本地安卓 APP · 数据本地存储 · 离线运行 · 无需服务器</p>
+          <p className="mt-1 text-[10px]">
+            有问题？<a href={getFeedbackMailtoUrl(CURRENT_VERSION)} className="text-gold underline">发邮件反馈</a>
+          </p>
           <p className="mt-1 text-[10px]">v{CURRENT_VERSION}</p>
         </footer>
       </main>

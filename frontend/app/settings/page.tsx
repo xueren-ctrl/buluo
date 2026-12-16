@@ -1,12 +1,13 @@
 /**
  * 设置页面
  * ============================================
- * 5 大模块：
+ * 6 大模块：
  *  1. 应用信息（版本 / GitHub 仓库 / 构建时间）
- *  2. 更新管理（检查更新 / 当前版本 / 更新日志）
- *  3. 通知设置（升级完成 / 提前30分钟 / 提前10分钟 / 工人空闲 / 实验室完成）
- *  4. 后台运行（电池优化状态 / 后台权限状态 / 厂商教程）
- *  5. 数据管理（导出 / 导入 / 清空 / 清除通知记录）
+ *  2. 反馈与联系（反馈邮箱 / 写邮件 / 复制邮箱）
+ *  3. 更新管理（检查更新 / 当前版本 / 更新日志）
+ *  4. 通知设置（升级完成 / 提前30分钟 / 提前10分钟 / 工人空闲 / 实验室完成）
+ *  5. 后台运行（电池优化状态 / 后台权限状态 / 厂商教程）
+ *  6. 数据管理（导出 / 导入 / 清空 / 清除通知记录）
  */
 "use client";
 
@@ -65,6 +66,7 @@ import {
 } from "@/lib/indexeddb";
 import { loadMonthlyCard, clearMonthlyCard } from "@/lib/monthly-card";
 import { Capacitor } from "@capacitor/core";
+import { FEEDBACK_EMAIL, getFeedbackMailtoUrl } from "@/lib/feedback";
 import { requestNotificationPermission, detectNotifyStatusAsync, scheduleTestNotification, type NotifyStatus } from "@/lib/notification-system";
 
 export default function SettingsPage() {
@@ -395,7 +397,41 @@ export default function SettingsPage() {
           />
         </Section>
 
-        {/* ======== 2. 更新管理 ======== */}
+        {/* ======== 2. 反馈与联系 ======== */}
+        <Section title="反馈与联系" emoji="✉️">
+          <InfoRow
+            label="反馈邮箱"
+            value={FEEDBACK_EMAIL}
+            action={
+              <>
+                <a
+                  href={getFeedbackMailtoUrl(CURRENT_VERSION)}
+                  className="coc-btn-secondary text-[10px] !py-0.5 !px-2"
+                >
+                  写邮件
+                </a>
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(FEEDBACK_EMAIL);
+                      toast.success("邮箱已复制", { className: "toast-success" });
+                    } catch {
+                      toast.error("复制失败，请长按邮箱手动复制", { className: "toast-error" });
+                    }
+                  }}
+                  className="coc-btn-secondary text-[10px] !py-0.5 !px-2"
+                >
+                  复制
+                </button>
+              </>
+            }
+          />
+          <p className="text-muted text-[11px] leading-relaxed">
+            遇到问题、阵型或配兵失效、有建议都可以发邮件反馈，写邮件时会自动带上当前版本号。
+          </p>
+        </Section>
+
+        {/* ======== 3. 更新管理 ======== */}
         <Section title="更新管理" emoji="🔄">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs">
@@ -434,7 +470,7 @@ export default function SettingsPage() {
           )}
         </Section>
 
-        {/* ======== 3. 通知设置 ======== */}
+        {/* ======== 4. 通知设置 ======== */}
         <Section title="通知设置" emoji="🔔">
           {/* 通知健康状态总览 */}
           <div
@@ -644,7 +680,7 @@ export default function SettingsPage() {
           </button>
         </Section>
 
-        {/* ======== 4. 后台运行 ======== */}
+        {/* ======== 5. 后台运行 ======== */}
         <Section title="后台运行" emoji="⚡">
           {batteryStatus ? (
             <>
@@ -737,7 +773,7 @@ export default function SettingsPage() {
           )}
         </Section>
 
-        {/* ======== 5. 数据管理 ======== */}
+        {/* ======== 6. 数据管理 ======== */}
         <Section title="数据管理" emoji="💾">
           <div className="grid grid-cols-2 gap-2 text-xs mb-3">
             <div className="coc-card p-2">
