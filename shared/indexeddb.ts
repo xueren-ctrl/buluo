@@ -418,6 +418,8 @@ export async function clearJsonHistory(): Promise<void> {
 export interface AccountRecord {
   player_tag: string;            // 主键
   player_name: string;
+  /** 用户自己编辑的账号昵称；导出 JSON 没有玩家名时靠它区分多账号 */
+  nickname?: string | null;
   town_hall_level: number;
   last_import_time: string;      // ISO
   village_data: import("./types").VillageSnapshot | null;
@@ -435,8 +437,22 @@ function accountKey(playerTag: string): string {
   return t.length > 0 ? t : ANON_TAG;
 }
 
+/** 账号的对外显示名：用户昵称优先，其次 JSON 里的真实玩家名，最后回退无名玩家。 */
+export function getAccountDisplayName(
+  account: Pick<AccountRecord, "nickname" | "player_name"> | null | undefined
+): string {
+  const nickname = account?.nickname?.trim();
+  if (nickname) return nickname;
+  const playerName = account?.player_name?.trim();
+  if (playerName && playerName !== "(无名玩家)" && playerName !== "(无名)") {
+    return playerName;
+  }
+  return "(无名玩家)";
+}
+
 export async function upsertAccount(account: Omit<AccountRecord, "active"> & { active?: boolean }): Promise<void> {
   const key = accountKey(account.player_tag);
+  const existing = await get<AccountRecord>(STORE_ACCOUNTS, key);
   // 切换账号前先把其他账号 active 置为 false
   if (account.active) {
     const all = await getAll<AccountRecord>(STORE_ACCOUNTS);
@@ -449,8 +465,29 @@ export async function upsertAccount(account: Omit<AccountRecord, "active"> & { a
   await put(STORE_ACCOUNTS, {
     ...account,
     player_tag: key,
+    // 重新导入 JSON 时调用方不会带 nickname（JSON 里也没有玩家名），
+    // 必须保留用户已经编辑好的昵称，不能被这次 upsert 覆盖掉。
+    nickname:
+      account.nickname === undefined ? existing?.nickname ?? null : account.nickname,
     active: account.active ?? false,
   } as unknown as Record<string, unknown>);
+}
+
+/** 保存/清除某个账号的用户昵称。空字符串 = 清除，显示回退到玩家名/无名玩家。 */
+export async function setAccountNickname(
+  playerTag: string,
+  nickname: string
+): Promise<AccountRecord> {
+  const key = accountKey(playerTag);
+  const existing = await get<AccountRecord>(STORE_ACCOUNTS, key);
+  if (!existing) throw new Error("账号不存在");
+  const normalized = nickname.trim().slice(0, 20);
+  const updated: AccountRecord = {
+    ...existing,
+    nickname: normalized || null,
+  };
+  await put(STORE_ACCOUNTS, updated as unknown as Record<string, unknown>);
+  return updated;
 }
 
 export async function setActiveAccount(playerTag: string): Promise<void> {
@@ -871,6 +908,13 @@ export function validateBackup(data: unknown): ParsedBackup {
       if (a.player_name !== undefined && typeof a.player_name !== "string") {
         throw new BackupValidationError(`accounts[${i}].player_name 非法`);
       }
+      if (
+        a.nickname !== undefined &&
+        a.nickname !== null &&
+        typeof a.nickname !== "string"
+      ) {
+        throw new BackupValidationError(`accounts[${i}].nickname 非法`);
+      }
       if (a.town_hall_level !== undefined && typeof a.town_hall_level !== "number") {
         throw new BackupValidationError(`accounts[${i}].town_hall_level 非法`);
       }
@@ -895,6 +939,10 @@ export function validateBackup(data: unknown): ParsedBackup {
       accounts.push({
         player_tag: (a.player_tag as string).trim() || ANON_TAG,
         player_name: typeof a.player_name === "string" ? a.player_name : "",
+        nickname:
+          typeof a.nickname === "string" && a.nickname.trim()
+            ? a.nickname.trim().slice(0, 20)
+            : null,
         town_hall_level: typeof a.town_hall_level === "number" ? a.town_hall_level : 0,
         last_import_time: isValidDateString(a.last_import_time)
           ? (a.last_import_time as string)

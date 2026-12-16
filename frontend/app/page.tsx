@@ -33,6 +33,7 @@ import {
   addHistory,
   upsertAccount,
   setActiveAccount,
+  getAccountDisplayName,
   type RawUpgradeRecord,
   type SchedulerSettings,
   type RestoredState,
@@ -377,8 +378,8 @@ export default function HomePage() {
   // ── v1.1 账号标签（用于通知标题前缀，如【主号】）──
   const accountLabel = useMemo(() => {
     if (!activeAccount) return "";
-    const name = activeAccount.player_name?.trim();
-    if (!name) return "";
+    const name = getAccountDisplayName(activeAccount);
+    if (!name || name === "(无名玩家)") return "";
     return `【${name}】`;
   }, [activeAccount]);
 
@@ -760,6 +761,18 @@ export default function HomePage() {
     ? activeUpgrades
     : activeUpgrades.filter((u) => u.category === activeCategory);
 
+  // 首页村庄标题：当前账号昵称优先；刚导入、账号记录还没刷新时用本次解析结果兜底。
+  const homeDisplayName =
+    activeAccount &&
+    (!playerInfo?.player_tag || activeAccount.player_tag === playerInfo.player_tag)
+      ? getAccountDisplayName(activeAccount)
+      : playerInfo?.player_name?.trim() &&
+          playerInfo.player_name.trim() !== "(无名)" &&
+          playerInfo.player_name.trim() !== "(无名玩家)"
+        ? playerInfo.player_name.trim()
+        : "(无名玩家)";
+  const homeTownHall = playerInfo?.town_hall_level ?? activeAccount?.town_hall_level;
+
   /* ════════ RENDER ════════ */
   return (
     <>
@@ -869,14 +882,18 @@ export default function HomePage() {
               📥 下载安卓 APK v{CURRENT_VERSION}
             </a>
           )}
-          {playerInfo && (
-            <p className="mt-2 text-xs text-muted flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          {(playerInfo || activeAccount) && (
+            <p className="mt-2 text-xs text-muted flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
               <span>
-                {playerInfo.player_name || playerInfo.player_tag}
-                <span className="mx-1.5">·</span>
-                <span className="text-gold">大本 Lv{playerInfo.town_hall_level}</span>
+                {homeDisplayName}
+                {homeTownHall != null && (
+                  <>
+                    <span className="mx-1.5">·</span>
+                    <span className="text-gold">大本 Lv{homeTownHall}</span>
+                  </>
+                )}
               </span>
-              {playerInfo.gold_pass_expiry != null && (
+              {playerInfo?.gold_pass_expiry != null && (
                 <GoldPassBadge expiry={playerInfo.gold_pass_expiry} />
               )}
             </p>

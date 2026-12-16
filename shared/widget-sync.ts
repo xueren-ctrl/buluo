@@ -19,6 +19,7 @@ import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { registerPlugin } from "@capacitor/core";
 import { getItemNameById, getUpgradeDisplay } from "./coc-assets";
 import { getUpgradeTime } from "./coc-database";
+import { getAccount, getAccountDisplayName } from "./indexeddb";
 import { log, warn } from "./logger";
 import { isNativeApp } from "./update-checker";
 import type { VillageSnapshot } from "./types";
@@ -123,9 +124,24 @@ export async function syncWidgetData(snapshot: VillageSnapshot): Promise<void> {
       HOME_BUILDER_CATEGORIES.has(item.category)
     ).length;
 
+    // 导出 JSON 通常没有玩家名；按 tag 读用户编辑的昵称，
+    // 昵称为空时再回退 JSON 里的真实玩家名 / “（无名玩家）”。
+    let accountNickname: string | null | undefined;
+    let accountPlayerName = "";
+    try {
+      const account = await getAccount(snapshot.playerTag || "");
+      accountNickname = account?.nickname;
+      accountPlayerName = account?.player_name || "";
+    } catch {
+      // 读不到账号记录不影响小组件同步，下面用快照自身的名字兜底
+    }
+
     const data: WidgetData = {
       playerTag: snapshot.playerTag || "",
-      playerName: snapshot.playerName || "",
+      playerName: getAccountDisplayName({
+        nickname: accountNickname,
+        player_name: snapshot.playerName || accountPlayerName,
+      }),
       townHall: snapshot.townHallLevel || 0,
       updatedAt: now,
       workersBusy: Math.min(busy, snapshot.builderCount || 0),
