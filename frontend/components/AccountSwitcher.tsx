@@ -18,6 +18,7 @@ import {
   setActiveAccount,
   deleteAccount,
   getActiveAccount,
+  getAccountDisplayName,
   type AccountRecord,
 } from "@/lib/indexeddb";
 
@@ -56,7 +57,7 @@ export function AccountSwitcher({
       setOpen(false);
       // 通知父组件触发页面刷新（从 IndexedDB 重新加载 upgrades/village）
       onAccountChange?.(active ?? null);
-      toast.success(`已切换到 ${account.player_name || "默认账号"}`, {
+      toast.success(`已切换到 ${getAccountDisplayName(account)}`, {
         className: "toast-success",
       });
       // 触发页面整体刷新，让 page.tsx 重新读取数据
@@ -69,7 +70,7 @@ export function AccountSwitcher({
 
   const handleDelete = useCallback(async (account: AccountRecord, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm(`确定要删除账号「${account.player_name || account.player_tag}」吗？\n该账号的所有升级记录、村庄快照、设置都会被清除。`)) {
+    if (!confirm(`确定要删除账号「${getAccountDisplayName(account)}」吗？\n该账号的所有升级记录、村庄快照、昵称和设置都会被清除。`)) {
       return;
     }
     try {
@@ -95,7 +96,7 @@ export function AccountSwitcher({
       >
         <span className="text-[var(--color-gold)]">👤</span>
         <span className="truncate">
-          {activeAccount?.player_name || "默认账号"}
+          {activeAccount ? getAccountDisplayName(activeAccount) : "默认账号"}
         </span>
         {accounts.length > 1 && (
           <span className="text-[10px] bg-[var(--color-gold)] text-[var(--bg-panel)] rounded-full px-1.5 py-0.5 font-bold">
@@ -137,7 +138,7 @@ export function AccountSwitcher({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-main truncate">
-                      {a.player_name || "(无名玩家)"}
+                      {getAccountDisplayName(a)}
                     </span>
                     {a.active && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--color-warning-bg)] text-[var(--color-warning)] font-semibold">

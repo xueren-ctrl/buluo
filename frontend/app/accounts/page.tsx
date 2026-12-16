@@ -11,12 +11,16 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { TopNav } from "@/components/TopNav";
 import { EmptyState } from "@/components/EmptyState";
+import { Modal } from "@/components/Modal";
 import {
   loadAllAccounts,
   setActiveAccount,
   deleteAccount,
+  setAccountNickname,
+  getAccountDisplayName,
   type AccountRecord,
 } from "@/lib/indexeddb";
+import { syncWidgetData } from "@/lib/widget-sync";
 import { formatRemaining, formatFinishTime, getRemainingSeconds } from "@/lib/utils";
 
 function nextFinish(upgrades: AccountRecord["upgrades"]): string | null {
@@ -40,6 +44,9 @@ function builderIdleAt(upgrades: AccountRecord["upgrades"]): string | null {
 export default function AccountsPage() {
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingAccount, setEditingAccount] = useState<AccountRecord | null>(null);
+  const [nicknameInput, setNicknameInput] = useState("");
+  const [savingNickname, setSavingNickname] = useState(false);
   const router = useRouter();
 
   const refresh = useCallback(async () => {
@@ -62,7 +69,7 @@ export default function AccountsPage() {
     async (account: AccountRecord) => {
       try {
         await setActiveAccount(account.player_tag);
-        toast.success(`已切换到 ${account.player_name || "默认账号"}`, {
+        toast.success(`已切换到 ${getAccountDisplayName(account)}`, {
           className: "toast-success",
         });
         window.dispatchEvent(new CustomEvent("coc-account-switched"));
@@ -80,7 +87,7 @@ export default function AccountsPage() {
       e.stopPropagation();
       if (
         !confirm(
-          `确定要删除账号「${account.player_name || account.player_tag}」吗？\n该账号的所有升级记录、村庄快照、设置都会被清除。`
+          `确定要删除账号「${getAccountDisplayName(account)}」吗？\n该账号的所有升级记录、村庄快照、昵称和设置都会被清除。`
         )
       ) {
         return;
@@ -96,6 +103,43 @@ export default function AccountsPage() {
     },
     [refresh]
   );
+
+  const handleOpenNicknameEditor = useCallback(
+    (account: AccountRecord, e: React.MouseEvent) => {
+      e.stopPropagation();
+      setEditingAccount(account);
+      setNicknameInput(account.nickname || "");
+    },
+    []
+  );
+
+  const handleSaveNickname = useCallback(async () => {
+    if (!editingAccount || savingNickname) return;
+    setSavingNickname(true);
+    try {
+      const updated = await setAccountNickname(
+        editingAccount.player_tag,
+        nicknameInput
+      );
+      setAccounts((prev) =>
+        prev.map((a) => (a.player_tag === updated.player_tag ? updated : a))
+      );
+      setEditingAccount(null);
+      toast.success(
+        updated.nickname ? `昵称已保存：${updated.nickname}` : "昵称已清除",
+        { className: "toast-success" }
+      );
+      // 当前账号改名后立刻刷新桌面小组件，不必等下次导入 JSON。
+      if (updated.active && updated.village_data) {
+        await syncWidgetData(updated.village_data);
+      }
+    } catch (err) {
+      toast.error("保存昵称失败", { className: "toast-error" });
+      console.error(err);
+    } finally {
+      setSavingNickname(false);
+    }
+  }, [editingAccount, nicknameInput, savingNickname]);
 
   return (
     <div className="min-h-screen">
@@ -122,10 +166,19 @@ export default function AccountsPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <span className="font-semibold text-base text-main truncate">
-                        {a.player_name || "(无名玩家)"}
+                        {getAccountDisplayName(a)}
                       </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleOpenNicknameEditor(a, e)}
+                        className="flex-shrink-0 min-w-10 min-h-10 px-2 rounded-lg text-sm hover:bg-[var(--bg-input)] transition-colors"
+                        aria-label={`编辑 ${getAccountDisplayName(a)} 的昵称`}
+                        title="编辑昵称"
+                      >
+                        ✏️
+                      </button>
                       {a.active && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--color-warning-bg)] text-[var(--color-warning)] font-semibold flex-shrink-0">
                           当前
@@ -181,9 +234,65 @@ export default function AccountsPage() {
           })}
         </div>
         {accounts.length > 0 && (
-          <p className="text-[11px] text-muted mt-4 text-center">点卡片切换账号，回到首页查看该账号的升级</p>
+          <p className="text-[11px] text-muted mt-4 text-center">
+            点 ✏️ 给账号起昵称，点卡片切换账号，回到首页查看该账号的升级
+          </p>
         )}
       </main>
+
+      <Modal
+        open={!!editingAccount}
+        onClose={() => {
+          if (!savingNickname) setEditingAccount(null);
+        }}
+        title="编辑账号昵称"
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-muted">
+            {editingAccount?.player_tag}
+            {editingAccount ? ` · 大本 Lv${editingAccount.town_hall_level}` : ""}
+          </p>
+          <label className="block">
+            <span className="block text-sm font-semibold text-main mb-1.5">昵称</span>
+            <input
+              value={nicknameInput}
+              onChange={(e) => setNicknameInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleSaveNickname();
+                }
+              }}
+              maxLength={20}
+              autoFocus
+              placeholder="比如：主号、小号、17本号"
+              className="coc-input w-full !py-3 text-base"
+              aria-label="账号昵称"
+            />
+          </label>
+          <p className="text-[11px] text-muted">
+            最多 20 个字；留空保存会清除昵称，恢复显示“（无名玩家）”。
+          </p>
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setEditingAccount(null)}
+              disabled={savingNickname}
+              className="coc-btn-secondary flex-1 !py-3 text-sm"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSaveNickname()}
+              disabled={savingNickname}
+              className="coc-btn flex-1 !py-3 text-sm"
+            >
+              {savingNickname ? "保存中…" : "保存昵称"}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
