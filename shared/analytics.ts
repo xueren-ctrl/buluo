@@ -5,8 +5,8 @@
  * App 打开时每天最多发一次匿名 ping 到统计 Worker，按天去重计数。
  *
  * 只发送三样：随机设备标识、App 版本号、平台（android / web）。
- * 不发送账号 tag、村庄数据或任何个人信息。
- * 设置页有开关（默认开），关掉就不再发送。
+ * 不发送账号 tag、村庄数据或任何个人信息。无关闭开关，
+ * 设置页有说明文字告知用户。
  *
  * 失败一律静默：统计绝不能影响正常使用，更不能弹错给用户。
  * 服务端代码在仓库 stats-worker/ 目录。
@@ -21,24 +21,8 @@ export const ANALYTICS_ENDPOINT =
 
 const DEVICE_ID_KEY = "buluo_analytics_device_id";
 const LAST_PING_KEY = "buluo_analytics_last_ping";
-const ENABLED_KEY = "buluo_analytics_enabled";
-
-/** 统计开关状态（默认开） */
-export function isAnalyticsEnabled(): boolean {
-  try {
-    return localStorage.getItem(ENABLED_KEY) !== "0";
-  } catch {
-    return true;
-  }
-}
-
-export function setAnalyticsEnabled(enabled: boolean): void {
-  try {
-    localStorage.setItem(ENABLED_KEY, enabled ? "1" : "0");
-  } catch {
-    // 存不进去就算了，不影响使用
-  }
-}
+/** 旧版开关的键（已去掉开关，顺手清理残留） */
+const LEGACY_ENABLED_KEY = "buluo_analytics_enabled";
 
 /** 随机设备标识：首次生成后存本地，之后一直用同一个（与账号无关） */
 function getOrCreateDeviceId(): string {
@@ -69,15 +53,15 @@ function todayLocal(): string {
 
 /**
  * 发送今天的匿名 ping（每天最多一次）。
- * App 启动时调用；开关关了、今天发过了、或发送失败，都静默返回。
+ * App 启动时调用；今天发过了、或发送失败，都静默返回。
  */
 export function pingAnalytics(): void {
   try {
     if (typeof window === "undefined") return;
-    if (!isAnalyticsEnabled()) return;
 
     const today = todayLocal();
     try {
+      localStorage.removeItem(LEGACY_ENABLED_KEY);
       if (localStorage.getItem(LAST_PING_KEY) === today) return;
       // 先记日期再发：保证每天最多发一次，失败也不重试刷屏
       localStorage.setItem(LAST_PING_KEY, today);

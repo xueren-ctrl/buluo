@@ -4,7 +4,7 @@
  * 7 大模块：
  *  1. 应用信息（版本 / GitHub 仓库 / 构建时间）
  *  2. 反馈与联系（反馈邮箱 / 写邮件 / 复制邮箱）
- *  3. 匿名使用统计（开关，默认开）
+ *  3. 匿名使用统计（说明，无开关）
  *  4. 更新管理（检查更新 / 当前版本 / 更新日志）
  *  5. 通知设置（升级完成 / 提前30分钟 / 提前10分钟 / 工人空闲 / 实验室完成）
  *  6. 后台运行（电池优化状态 / 后台权限状态 / 厂商教程）
@@ -68,7 +68,6 @@ import {
 import { loadMonthlyCard, clearMonthlyCard } from "@/lib/monthly-card";
 import { Capacitor } from "@capacitor/core";
 import { FEEDBACK_EMAIL, getFeedbackMailtoUrl } from "@/lib/feedback";
-import { isAnalyticsEnabled, setAnalyticsEnabled } from "@/lib/analytics";
 import { requestNotificationPermission, detectNotifyStatusAsync, scheduleTestNotification, type NotifyStatus } from "@/lib/notification-system";
 
 export default function SettingsPage() {
@@ -106,12 +105,6 @@ export default function SettingsPage() {
   // 数据管理
   const [jsonHistoryCount, setJsonHistoryCount] = useState(0);
   const [accountCount, setAccountCount] = useState(0);
-
-  // 匿名使用统计开关（默认开，进页面时读本地状态）
-  const [analyticsOn, setAnalyticsOn] = useState(true);
-  useEffect(() => {
-    setAnalyticsOn(isAnalyticsEnabled());
-  }, []);
 
   // 初始化加载
   const init = useCallback(async () => {
@@ -441,20 +434,8 @@ export default function SettingsPage() {
 
         {/* ======== 3. 匿名使用统计 ======== */}
         <Section title="匿名使用统计" emoji="📊">
-          <ToggleRow
-            label="允许匿名使用统计"
-            checked={analyticsOn}
-            onChange={(v) => {
-              setAnalyticsOn(v);
-              setAnalyticsEnabled(v);
-              toast.success(v ? "已开启匿名统计" : "已关闭匿名统计", {
-                className: "toast-success",
-                duration: 1500,
-              });
-            }}
-          />
           <p className="text-muted text-[11px] leading-relaxed">
-            每天打开时发送一次，只发送随机设备标识和版本号，用来统计有多少人在用，不含账号和村庄数据，可随时关闭。
+            为统计使用人数，App 每天发送一次匿名设备标识和版本号，不含账号、村庄数据和个人信息。
           </p>
         </Section>
 
