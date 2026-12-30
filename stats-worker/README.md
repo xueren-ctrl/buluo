@@ -5,18 +5,22 @@ App 打开时每天最多发一次匿名 ping，这里按天 + 设备去重计�
 
 ## 线上信息
 
-- 端点：`POST https://buluo-stats.li3256542896.workers.dev/ping`
+- 上报端点：`POST https://buluo-stats.li3256542896.workers.dev/ping`
 - 请求体：`{ "device_id": "随机标识", "version": "1.2.22", "platform": "android" | "web" }`
+- 查询端点：`GET https://buluo-stats.li3256542896.workers.dev/stats`
+  - 请求头：`Authorization: Bearer <STATS_SECRET>`，无密钥或密钥错误返回 401
+  - 返回今日活跃、近 7 天活跃、总设备数，以及近 7 天版本/平台分布
+  - 密钥只存 Worker secret 和 Telegram 机器人配置，不进仓库
 - 存储：Cloudflare D1 数据库 `buluo-stats`，表 `pings`
   （`device_id, date, version, platform, count`，`date + device_id` 唯一，重复 ping 只累加 count）
-- 日期按北京时间（UTC+8）算
-- 没有公开查询接口，数据用 D1 API 或 `wrangler d1 execute` 直接查
+- 日期按北京时间（UTC+8）算；近 7 天含今天
+- Telegram 机器人 `@xuexue_monitor_bot` 中，机主发送 `/buluo` 或“部落统计”即可查询
 - 全程在 Cloudflare 免费额度内
 
 ## 隐私
 
 只收随机设备标识、版本号、平台三样。不收账号 tag、村庄数据或任何个人信息。
-App 设置页有开关，关掉就不再发送。
+App 设置页有说明文字，统计常开、用户不能关闭。
 
 ## 常用查询
 
@@ -29,11 +33,11 @@ SELECT COUNT(DISTINCT device_id) AS total_devices FROM pings;
 
 -- 版本分布（最近 7 天）
 SELECT version, COUNT(DISTINCT device_id) AS devices FROM pings
-WHERE date >= date('now', '+8 hours', '-7 days') GROUP BY version ORDER BY devices DESC;
+WHERE date >= date('now', '+8 hours', '-6 days') GROUP BY version ORDER BY devices DESC;
 
 -- 平台分布（最近 7 天）
 SELECT platform, COUNT(DISTINCT device_id) AS devices FROM pings
-WHERE date >= date('now', '+8 hours', '-7 days') GROUP BY platform;
+WHERE date >= date('now', '+8 hours', '-6 days') GROUP BY platform;
 ```
 
 ## 重新部署
