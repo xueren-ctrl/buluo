@@ -1,5 +1,5 @@
 /**
- * 活动日历数据（2026 年 12 月 · Winter Hunt 赛季）
+ * 活动日历数据（2027 年 1 月 · Collector Chaos 赛季）
  * =================================================
  * 两部分：
  * ① 固定规律（下面函数自动算，不用每月改数据）：
@@ -7,17 +7,19 @@
  *    - 部落竞赛：每月 22–28 日（2026 年每月都是这个规律）
  *    - 突袭周末：每周五 07:00 UTC → 周一 07:00 UTC（官方时间）
  *    - 每周：周一排位赛、周二商人刷新
- * ② 当月特别活动（DECEMBER_2026_SPECIALS，每月初随新赛季公告更新）：
- *    只写已核实的日期，来源：Supercell 2026-12-01 Winter Hunt 赛季公告
- *    https://supercell.com/en/games/clashofclans/blog/news/the-winter-hunt-has-begun/
- *    核实于 2026-12-07：CWL 12月1–11日、Craft Event 12月9–23日、
- *    Clashmas Tree 12月1日–1月1日、Frost Yeti 12月4–5日、
- *    Mega C.O.O.K.I.E. 12月28–29日；部落竞赛 12月22–28日与黄金通行证
- *    12月1日–1月1日由固定规律算出，与公告一致，不在特辑里重复写。
+ * ② 当月特别活动（JANUARY_2027_SPECIALS，每月初随新赛季公告更新）：
+ *    只写已核实的日期，来源：Supercell 2027-01-01 Collector Chaos 赛季公告
+ *    https://supercell.com/en/games/clashofclans/blog/news/its-collector-chaos/
+ *    核实于 2027-01-02：CWL 1月1–11日、Clash of Cards Season II 1月1–31日、
+ *    哥布林建筑工/研究员 1月1日–2月1日、Super Dragon 迷你奖牌活动 1月7–14日
+ *    （活动商店到 1月16日关）、资源收集器 4 倍加速 1月9–11日与 1月23–25日、
+ *    Clan Rush 1月14–19日、Giant Giant + Super Valkyrie 大军活动 1月18–19日；
+ *    部落竞赛 1月22–28日与黄金通行证 1月1日–2月1日由固定规律算出，
+ *    与公告一致，不在特辑里重复写。
  *    公告只给日期不给小时，倒计时按当天 00:00 UTC 起算，页面已注明
  *    “具体小时以游戏内为准”；突袭周末有官方小时（07:00 UTC），按小时算。
  *    只收玩法类活动，商店皮肤/外观类日期不收。
- * 更新方式：每月初看 Supercell 当月赛季公告，把 DECEMBER_2026_SPECIALS
+ * 更新方式：每月初看 Supercell 当月赛季公告，把 JANUARY_2027_SPECIALS
  * 换成新月份的特辑（改数组名和日期），再把 CURRENT_SEASON 换成新赛季；
  * 固定规律不用动。国服活动时间以游戏内活动中心为准，如有出入以游戏内为准。
  */
@@ -68,59 +70,86 @@ export const CATEGORY_META: Record<EventCategory, { label: string; emoji: string
 
 /** 本月赛季（每月初随公告更新） */
 export const CURRENT_SEASON = {
-  month: "2026-12",
-  nameEn: "Winter Hunt",
-  nameZh: "冬季狩猎",
-  goldPassSkin: "Grouch Duke（龙公爵）",
-  source: "Supercell 2026-12-01 赛季公告",
+  month: "2027-01",
+  nameEn: "Collector Chaos",
+  nameZh: "收藏大乱斗",
+  goldPassSkin: "Manga Fury King（漫画狂怒蛮王）",
+  source: "Supercell 2027-01-01 赛季公告",
 };
 
-/** 2026 年 12 月特别活动（已核实，见文件头来源） */
-export const DECEMBER_2026_SPECIALS: GameEvent[] = [
+/** 2027 年 1 月特别活动（已核实，见文件头来源） */
+export const JANUARY_2027_SPECIALS: GameEvent[] = [
   {
-    id: "cwl-dec-2026",
+    id: "cwl-jan-2027",
     name: "部落联赛（CWL）",
-    desc: "12 月部落联赛：报名后每天一战，联赛奖牌在联赛商店换锤子等奖励。联赛期间升级中的英雄无法参战，升英雄尽量放在当天打完之后。",
+    desc: "1 月部落联赛：报名后每天一战，联赛奖牌在联赛商店换锤子等奖励。联赛期间升级中的英雄无法参战，升英雄尽量放在当天打完之后。",
     category: "cwl",
-    startDate: "2026-12-01",
-    endDate: "2026-12-11",
-    source: "Supercell 2026-12-01 Winter Hunt 赛季公告",
+    startDate: "2027-01-01",
+    endDate: "2027-01-11",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
   },
   {
-    id: "craft-dec-2026",
-    name: "Craft Event（制作活动）",
-    desc: "收集并交易材料、完成订单，沿活动进度解锁奖励，Rune Giant 会打造新传奇装备 Blizzard Axe（暴雪战斧，蛮王装备）。同期开启 Battle Options：多人对战中可召唤圣诞兵种或获得额外资源。",
-    category: "craft",
-    startDate: "2026-12-09",
-    endDate: "2026-12-23",
-    source: "Supercell 2026-12-01 Winter Hunt 赛季公告",
-  },
-  {
-    id: "tree-dec-2026",
-    name: "Clashmas Tree（圣诞树）",
-    desc: "今年的圣诞树障碍物，留一块空地摆进村庄。",
+    id: "cards-jan-2027",
+    name: "Clash of Cards Season II（卡牌收藏第二季）",
+    desc: "战斗赢卡包，收集英雄、宠物、装备卡，重复卡可与部落成员交换补齐图鉴；图鉴里新增部落排行榜。",
     category: "special",
-    startDate: "2026-12-01",
-    endDate: "2027-01-01",
-    source: "Supercell 2026-12-01 Winter Hunt 赛季公告",
+    startDate: "2027-01-01",
+    endDate: "2027-01-31",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
   },
   {
-    id: "yeti-dec-2026",
-    name: "限时兵种：Frost Yeti（霜冻雪人）",
-    desc: "两天内 Frost Yeti 加入常规军队，不占兵营位置，战争和打资源都能用。",
+    id: "goblin-jan-2027",
+    name: "哥布林建筑工 / 研究员",
+    desc: "可雇哥布林建筑工帮忙升级建筑、哥布林研究员帮忙实验室研究；两次资源收集器加速期间还会再来一个哥布林建筑工。",
     category: "special",
-    startDate: "2026-12-04",
-    endDate: "2026-12-05",
-    source: "Supercell 2026-12-01 Winter Hunt 赛季公告",
+    startDate: "2027-01-01",
+    endDate: "2027-02-01",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
   },
   {
-    id: "cookie-dec-2026",
-    name: "限时兵种：Mega C.O.O.K.I.E.",
-    desc: "两天限时增援兵种。",
+    id: "superdragon-jan-2027",
+    name: "Super Dragon 迷你奖牌活动",
+    desc: "8 本及以上可参加，赢奖牌在活动商店兑换；活动商店到 1 月 16 日关闭，别忘了花完奖牌。",
     category: "special",
-    startDate: "2026-12-28",
-    endDate: "2026-12-29",
-    source: "Supercell 2026-12-01 Winter Hunt 赛季公告",
+    startDate: "2027-01-07",
+    endDate: "2027-01-14",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
+  },
+  {
+    id: "collector-boost-1-jan-2027",
+    name: "资源收集器 4 倍加速（第一次）",
+    desc: "8 本及以上，收集器产量变为平时的 4 倍；期间多一个哥布林建筑工。",
+    category: "special",
+    startDate: "2027-01-09",
+    endDate: "2027-01-11",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
+  },
+  {
+    id: "clan-rush-jan-2027",
+    name: "Clan Rush（部落冲刺）",
+    desc: "从主世界战斗、单人模式、收集器和战利品车收集金币换 Lost Crowns（收集 1000 金币得 1000 皇冠），与部落成员凑在一起共享奖励，跑满进度解锁装饰。",
+    category: "special",
+    startDate: "2027-01-14",
+    endDate: "2027-01-19",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
+  },
+  {
+    id: "mass-troop-jan-2027",
+    name: "限时兵种：Giant Giant + Super Valkyrie",
+    desc: "大军活动：24 小时内 Giant Giant 和 Super Valkyrie 作为额外兵力加入。",
+    category: "special",
+    startDate: "2027-01-18",
+    endDate: "2027-01-19",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
+  },
+  {
+    id: "collector-boost-2-jan-2027",
+    name: "资源收集器 4 倍加速（第二次）",
+    desc: "8 本及以上，收集器产量变为平时的 4 倍；期间多一个哥布林建筑工。",
+    category: "special",
+    startDate: "2027-01-23",
+    endDate: "2027-01-25",
+    source: "Supercell 2027-01-01 Collector Chaos 赛季公告",
   },
 ];
 
@@ -307,7 +336,7 @@ export function getCalendarEvents(now: Date): CalendarEvent[] {
     clanGamesEvent(now),
     raidWeekendEvent(now),
     ...weeklyEvents(now),
-    ...DECEMBER_2026_SPECIALS.filter((ev) => {
+    ...JANUARY_2027_SPECIALS.filter((ev) => {
       const s = parseDate(ev.startDate);
       const e = parseDate(ev.endDate) + DAY_MS;
       return s < nextMonthStart && e > monthStart;
