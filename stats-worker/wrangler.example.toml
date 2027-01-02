@@ -1,0 +1,12 @@
+# 部落小助手匿名使用统计 Worker
+# 用法：复制为 wrangler.toml 后 wrangler deploy（仓库 .gitignore 忽略 wrangler.toml）
+# database_id 是数据库标识不是密钥；API token 等凭据绝不写进仓库。
+name = "buluo-stats"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "buluo-stats"
+database_id = "b57a6f3d-b34b-4fe8-bb0e-94e4ab12cbbb"

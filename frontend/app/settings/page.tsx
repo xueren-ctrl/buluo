@@ -1,13 +1,14 @@
 /**
  * 设置页面
  * ============================================
- * 6 大模块：
+ * 7 大模块：
  *  1. 应用信息（版本 / GitHub 仓库 / 构建时间）
  *  2. 反馈与联系（反馈邮箱 / 写邮件 / 复制邮箱）
- *  3. 更新管理（检查更新 / 当前版本 / 更新日志）
- *  4. 通知设置（升级完成 / 提前30分钟 / 提前10分钟 / 工人空闲 / 实验室完成）
- *  5. 后台运行（电池优化状态 / 后台权限状态 / 厂商教程）
- *  6. 数据管理（导出 / 导入 / 清空 / 清除通知记录）
+ *  3. 匿名使用统计（说明，无开关）
+ *  4. 更新管理（检查更新 / 当前版本 / 更新日志）
+ *  5. 通知设置（升级完成 / 提前30分钟 / 提前10分钟 / 工人空闲 / 实验室完成）
+ *  6. 后台运行（电池优化状态 / 后台权限状态 / 厂商教程）
+ *  7. 数据管理（导出 / 导入 / 清空 / 清除通知记录）
  */
 "use client";
 
@@ -431,7 +432,14 @@ export default function SettingsPage() {
           </p>
         </Section>
 
-        {/* ======== 3. 更新管理 ======== */}
+        {/* ======== 3. 匿名使用统计 ======== */}
+        <Section title="匿名使用统计" emoji="📊">
+          <p className="text-muted text-[11px] leading-relaxed">
+            为统计使用人数，App 每天发送一次匿名设备标识和版本号，不含账号、村庄数据和个人信息。
+          </p>
+        </Section>
+
+        {/* ======== 4. 更新管理 ======== */}
         <Section title="更新管理" emoji="🔄">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs">
@@ -470,7 +478,7 @@ export default function SettingsPage() {
           )}
         </Section>
 
-        {/* ======== 4. 通知设置 ======== */}
+        {/* ======== 5. 通知设置 ======== */}
         <Section title="通知设置" emoji="🔔">
           {/* 通知健康状态总览 */}
           <div
@@ -680,7 +688,7 @@ export default function SettingsPage() {
           </button>
         </Section>
 
-        {/* ======== 5. 后台运行 ======== */}
+        {/* ======== 6. 后台运行 ======== */}
         <Section title="后台运行" emoji="⚡">
           {batteryStatus ? (
             <>
@@ -773,7 +781,7 @@ export default function SettingsPage() {
           )}
         </Section>
 
-        {/* ======== 6. 数据管理 ======== */}
+        {/* ======== 7. 数据管理 ======== */}
         <Section title="数据管理" emoji="💾">
           <div className="grid grid-cols-2 gap-2 text-xs mb-3">
             <div className="coc-card p-2">
